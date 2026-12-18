@@ -11,3 +11,22 @@ __pycache__/
 .env.*
 !*.env.example
 portions/*/renders/quick.png
+
+
+# Generated reports, notes and non-runtime documents
+*.md
+!README.md
+!**/README.md
+docs/
+*.doc
+*.docx
+*.pdf
+*.pptx
+*.xlsx
+*.bak
+*.tmp
+*.zip
+*.blend[0-9]
+**/quick.png
+**/bundle.js
+**/dist/
