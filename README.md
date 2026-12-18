@@ -1,42 +1,54 @@
 # Engineering World — Interactive 3D Portfolio
 
-A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase software systems, practical projects, experience and skills. No conventional card portfolio.
+A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
-## Build 2
+## Build 2 — approved routing revision
 
-The identity roller and algorithm sorter inhabit one editable Blender master. Both use the same sandstone ribbon, material palette and transparent blue conduit. The sorter uses a grounded glass hopper, classification manifold and three collection trays: DATA, LOGIC and SYSTEMS. Click the physical switch or a tray to send a sample along a real output tube.
+Portion 1 is raised on a carved sandstone arch. A descending road and continuous blue signal conduit connect it to the lower-level Portfolio Router. The transparent hopper, six branch tubes and physically labelled destinations form an interactive navigation mechanism.
+
+- Blue — Languages & tools
+- Green — Hard & soft skills
+- Orange — Projects
+- Red — Certifications & achievements
+- Purple — Research & publications
+- Yellow — Contact & profiles
+
+Tap the physical hopper or **TAP TO DRAW** switch to release a ball. The non-repeating draw bag selects a destination; the camera follows that ball, and a physical display rises at its tray. Tap any selected tray to visit it directly. Redraw via the physical switch, station knob, or display. Drag to orbit/tilt; scroll to travel between levels; Shift-scroll or pinch to zoom. On touch, vertical swipe travels and horizontal drag rotates. All external menus, progress bars and headers are removed.
+
+Actual project and skill examples are displayed. Research, contact and certification details that have not been confirmed are explicitly marked as pending; no invented credentials are claimed.
 
 | Portion | Exhibit | Status |
 |---|---|---|
-| 01 | Signal Origin / Identity roller | Implemented |
-| 02 | Algorithm Laboratory | Implemented; visual review pending |
-| 03 | Cloud and code | Planned |
-| 04 | Robotic crane | Planned |
-| 05 | Contributions and research | Planned |
-| 06 | Dashboard | Planned |
-| 07 | Mobile | Planned |
+| 01 | Signal Origin / Identity roller | Approved |
+| 02 | Portfolio Router | Approved |
+| 03–07 | Future detailed exhibits | Pending layout and owner approval |
 
 ## Master and runtime
 
-- `world-assembly/geometry/Engineering_World.blend` — one editable master with named collections.
-- `world-assembly/geometry/Engineering_World.glb` — combined WebGL model.
-- `world-assembly/renders/Engineering_World_Render.png` — Cycles benchmark.
-- `world-assembly/world_module.json` — connection route, sorter paths and Portion 3 interface.
-- `portions/` — procedural modelling sources; previous standalone assets remain in Git history.
-- `web-preview/` — interactive runtime; `tests/` — validation.
+- `world-assembly/geometry/Engineering_World.blend` — editable combined master.
+- `world-assembly/geometry/Engineering_World.glb` — browser model.
+- `world-assembly/renders/Engineering_World_Render.png` — Cycles reference render.
+- `world-assembly/world_module.json` — elevation, route geometry and station data.
+- `portions/` — modelling sources; **do not change approved portions without preview and owner approval**.
+- `web-preview/` — interactive preview source.
+- `tests/` — asset, model, route and simulated runtime checks.
 
-The GitHub Actions **Validate portfolio world** workflow publishes the self-contained HTML artifact. Open in a WebGL2 browser without installing Blender. In cloud development, build it with:
+The existing GitHub Actions workflow packages a self-contained HTML preview. Open the downloaded HTML in a WebGL2-capable desktop browser; no Blender install is required.
 
 ```sh
 npm --prefix web-preview install --no-audit --no-fund
 python -m pip install -r web-preview/requirements.txt
 npm --prefix web-preview run build
+python -m unittest discover -s tests -p 'test_*.py' -v
+node tests/verify_model.mjs
+node tests/verify_runtime.mjs
+python tests/verify_preview.py
 ```
 
-Drag to orbit; scroll or scrub along the data route; activate reels and the sorter. Toggle to the actual Cycles render. Manual mobile/desktop visual and FPS review is still required. The live renderer exposes rolling FPS, draw calls and triangle counts as `window.worldMetrics` for measurement.
+The preview targets 30 FPS with material batching, adaptive resolution and a compact offline model. Actual hardware FPS and WebGL visual quality still require browser testing on the target device.
 
-## Rebuilding
+## Rebuilding the source
 
-To regenerate Portion 2 from scratch, use the Build 1 Blender baseline from Git history or rebuild it using the Portion 1 modelling source. Set `WORLD_SOURCE` to that file and `WORLD_OUT` to a working directory; run `blender -b --python portions/02-algorithm-lab/extend_world.py`. Export the open master with `WORLD_OUT` set using `blender -b --python world-assembly/modeling/export_world.py`. For future portions, extend the combined master directly, maintaining its named collections and shared seam.
+Build or recover the approved standalone Portion 1 Blender master from repository history. Set `WORLD_SOURCE` to its absolute path and `WORLD_OUT` to a temporary output directory; run `blender -b --python portions/02-algorithm-lab/extend_world.py`. The source preserves the reel mechanism while constructing its elevated plinth, descending road and six-output router. Export the combined master with `WORLD_OUT` set and `blender -b --python world-assembly/modeling/export_world.py`. Use `world-assembly/modeling/render_world.py` to recreate the Cycles render. Copy verified outputs into the canonical asset paths and update their checksums.
 
-Build branches start with `build-`. Issues and PR descriptions carry implementation notes, manual test results and release details; owner reviews and merges.
+The `build-2` branch remains the approved work-in-progress branch. The owner reviews and merges; no automatic main-branch merge.

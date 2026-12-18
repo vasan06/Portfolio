@@ -13,7 +13,7 @@ DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
 photo = io.BytesIO()
 with Image.open(RENDER) as source:
-    source.convert('RGB').save(photo, 'JPEG', quality=94, optimize=True)
+    source.convert('RGB').save(photo, 'JPEG', quality=95, optimize=True)
 values = {
     '__MODEL__': base64.b64encode(MODEL.read_bytes()).decode(),
     '__PHOTO__': base64.b64encode(photo.getvalue()).decode(),

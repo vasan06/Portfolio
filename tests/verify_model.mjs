@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GLTFLoader} from '../web-preview/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
-import {Box3,Vector3} from '../web-preview/node_modules/three/build/three.module.js';
+import {Box3,Vector3,Raycaster,CatmullRomCurve3} from '../web-preview/node_modules/three/build/three.module.js';
 import {reelFinish} from '../web-preview/src/reel-math.js';
 
 globalThis.ProgressEvent ??= class ProgressEvent {};
@@ -32,22 +32,34 @@ for(let index=0;index<3;index++)for(let from=0;from<4;from++)for(let to=0;to<4;t
 console.log('GLB reel bounds, independent pivots, readout and 48 detent transitions verified.',{gaps});
 
 
-// Actual GLB nodes and route endpoints; retain the Build 1 pivot checks above.
-const get = name => model.scene.getObjectByName(name);
-for (const name of ['WORLD_RIBBON','WORLD_SIGNAL_PIPE','SORT_CONTROL','SORTER_GATE','SORTER_PACKET'])
- assert.ok(get(name),'Missing '+name);
-assert.equal(model.scene.getObjectByName('WORLD_RIBBON_01'),undefined,'Old overlapping sandstone removed');
+
+// Validate the six physical destination routes against the canonical geometry.
 const world = JSON.parse(readFileSync(new URL('../world-assembly/world_module.json',import.meta.url)));
-const {classes,classify,routePoint}=await import('../web-preview/src/sorter-math.js');
-for (let i=0;i<30;i++) assert.equal(classify(i),i%3);
-for (let i=0;i<3;i++){
- const r=world.routes[i];assert.deepEqual(routePoint(r,0),r[0]);
- assert.ok(routePoint(r,1).every((v,j)=>Math.abs(v-r.at(-1)[j])<1e-8));
- assert.ok(r.at(-1).every((v,j)=>Math.abs(v-world.sorter.tray_centers[i][j])<.10));
- // Actual mesh outlet bounding box contains the end point.
- const outlet=get('Output_glass_'+classes[i].name) || get('Output glass '+classes[i].name);
- assert.ok(outlet, 'Missing tube '+classes[i].name);
- const end=r.at(-1);const box=new Box3().setFromObject(outlet);
- assert.ok(box.clone().expandByScalar(.01).containsPoint(new Vector3(end[0],end[2],-end[1])));
+const {makeDrawBag,PORTFOLIO,COLORS}=await import('../web-preview/src/route-logic.js');
+const get=n=>{const o=model.scene.getObjectByName(n);assert.ok(o,'Missing '+n);return o;};
+const v=([x,y,z])=>new Vector3(x,z,-y);
+get('DRAW_CONTROL');get('REDRAW_CONTROL');get('DRAW_HOPPER');get('DATA_PACKET');
+assert.equal(PORTFOLIO[2].title,'Projects');assert.equal(PORTFOLIO[3].title,'Certifications & achievements');
+assert.equal(COLORS.length,6);assert.equal(world.routes.length,6);
+const bag=makeDrawBag(()=>.317);
+for(let j=0;j<10;j++)assert.equal(new Set(Array.from({length:6},()=>bag.draw())).size,6);
+assert.equal(makeDrawBag(()=>.42).choose(2),2);
+const ray=new Raycaster();
+for(let i=0;i<6;i++){
+  get('ROUTE_'+i);const tray=get('STATION_'+i+'_BASE');get('REDRAW_STATION_'+i);
+  const path=new CatmullRomCurve3(world.routes[i].map(v),false,'centripetal');
+  const dest=path.getPointAt(1),bbox=new Box3().setFromObject(tray),cx=(bbox.min.x+bbox.max.x)/2;
+  assert.ok(Math.abs(dest.x-cx)<.07,'Ball must land in the corresponding tray');
+  assert.ok(dest.y>bbox.max.y+.09,'Ball must rest above tray floor');
+  assert.ok(path.getLength()>1.5);
+  const label=new Box3().setFromObject(get('STATION_'+i+'_LABEL')).getCenter(new Vector3());
+  const camera=label.clone().add(new Vector3(0,3,6));
+  ray.set(camera,label.clone().sub(camera).normalize());
+  assert.ok(ray.intersectObject(get('STATION_'+i+'_NAME'),true).length,'Tray fascia must be clickable');
 }
-console.log('Sorter nodes, deterministic classification, route endpoints and actual glass outlet bounds verified.');
+assert.ok(reels[0].getWorldPosition(new Vector3()).y>3,'Elevated identity roller');
+assert.ok(world.ramp[0][2]-world.ramp.at(-1)[2]>2,'Downhill road');
+console.log('Six routes, tray click targets, colors, redraw bag and elevation verified.');
+
+// Exercise the full physical click and redraw controller with a simulated renderer.
+await import('./verify_runtime.mjs');

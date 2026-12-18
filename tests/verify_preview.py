@@ -13,6 +13,8 @@ original = root/'world-assembly'/'geometry'/'Engineering_World.glb'
 assert hashlib.sha256(model).digest() == hashlib.sha256(original.read_bytes()).digest()
 for placeholder in ['__MODEL__','__MANIFEST__','__PHOTO__','__BUNDLE__']:
     assert placeholder not in html, f'Missing template value {placeholder}'
-assert 'Spin reels' in html and 'Sort sample' in html and 'Cycles render' in html
-print('Offline HTML contains the verified model and controls.')
+assert all(tag not in html for tag in ['<button', '<input', '<header', '<footer'])
+assert 'REDRAW' in html and 'HOPPER' in html
+assert 'Engineering World' in html
+print('Offline HTML contains the canonical model and menu-free physical controls.')
 

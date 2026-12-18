@@ -5,8 +5,8 @@ from pathlib import Path
 # Open the existing master (or the approved Build 1 baseline). Rebuild only
 # its shared ribbon and conduit, leaving the reel assembly unchanged.
 ROOT=Path(__file__).resolve().parent
-SOURCE=Path(os.environ['WORLD_SOURCE'])  # exact Build 1 baseline, extracted from Git history or rebuilt
-OUT=Path(os.environ['WORLD_OUT'])
+SOURCE=Path(os.environ['WORLD_SOURCE'])  # approved standalone Portion 1 Blender master
+OUT=Path(os.getenv('WORLD_OUT',str(ROOT)))
 OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=str(SOURCE))
 scene=bpy.context.scene
@@ -21,7 +21,7 @@ def collection(name):
     c=bpy.data.collections.new(name); scene.collection.children.link(c); return c
 roller=collection('01 · Signal Origin')
 shared=collection('00 · Continuous world')
-sorter=collection('02 · Algorithm laboratory')
+sorter=collection('02 · Portfolio routing laboratory')
 studio=collection('90 · Studio')
 def put(o,c):
     for old in list(o.users_collection): old.objects.unlink(o)
@@ -74,81 +74,6 @@ def bolt(n,x,y,z,r=.044):
     cyl(n,(x,y,z),r,.034,gold,b=.003,verts=6);box(n+' slot',(x,y,z+.018),(r*1.2,.012,.005),dark,.001)
 def mesh(n,verts,faces,m):
     d=bpy.data.meshes.new(n);d.from_pydata(verts,[],faces);d.update();o=bpy.data.objects.new(n,d);target.objects.link(o);d.materials.append(m);return o
-# ---- Seamless shared ribbon: the Build 1 control points are preserved.
-target=shared
-oldpath=[tuple(p.co) for p in bpy.data.objects['WORLD_SIGNAL_PIPE_01'].data.splines[0].bezier_points]
-back=[(-4.88,.06),(-4.69,1.03),(-3.87,1.80),(-2.36,2.03),(-.90,1.84),(.66,1.71),(2.32,1.89),(3.60,1.45),(4.80,1.04),(5.52,2.10),(6.60,2.52),(8.40,2.84),(10.25,2.63),(11.62,2.00),(12.45,1.45)]
-front=[(12.45,-.42),(11.85,-1.51),(10.8,-2.25),(9.02,-2.62),(7.35,-2.53),(6.18,-1.91),(5.27,-1.22),(4.80,-.83),(3.52,-1.16),(1.94,-1.88),(.35,-2.24),(-1.37,-2.33),(-3.00,-2.14),(-4.28,-1.33),(-4.78,-.65),(-4.88,.06)]
-def chain(points,steps=10):
-    arr=[]
-    for i in range(len(points)-1):
-        a,b,c,d=(Vector(points[k]) for k in (max(0,i-1),i,i+1,min(i+2,len(points)-1)))
-        for k in range(steps):
-            t=k/steps;arr.append(tuple(.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)))
-    return arr+[points[-1]]
-outline=list(reversed(chain(back)+chain(front)[:-1]))
-N=len(outline);verts=[(x,y,z) for z in (.02,.52) for x,y in outline]
-faces=[tuple(range(N-1,-1,-1)),tuple(range(N,2*N))]+[(i,(i+1)%N,(i+1)%N+N,i+N) for i in range(N)]
-for n in ['WORLD_RIBBON_01','WORLD_SIGNAL_PIPE_01','Signal guide blue filament']:
-    bpy.data.objects.remove(bpy.data.objects[n],do_unlink=True)
-ribbon=bevel(mesh('WORLD_RIBBON',verts,faces,sand),.19,7)
-path=oldpath+[(5.30,-.64,.69),(6.10,-1.40,.69),(7.43,-2.09,.69),(9.13,-2.19,.69),(10.66,-1.89,.69),(11.67,-1.17,.69),(12.45,-.08,.69)]
-curve('WORLD_SIGNAL_PIPE',path,.092,pipeglass);curve('Signal guide blue filament',path,.018,glow)
-for i in [13,15,17,18]:
-    p=Vector(path[i]);v=(Vector(path[min(i+1,len(path)-1)])-Vector(path[i-1])).normalized()
-    o=cyl('Pipe compression coupling',p,.126,.10,brass,b=.012);o.rotation_euler=v.to_track_quat('Z','Y').to_euler()
-    for s in [-.038,.038]:
-        o=ring('Pipe coupling gold ridge',p+v*s,.124,.014,gold);o.rotation_euler=v.to_track_quat('Z','Y').to_euler()
-    cyl('Pipe support anchor',(p.x,p.y,.557),.123,.074,steel,b=.012);box('Pipe support clamp bridge',(p.x,p.y,.61),(.12,.12,.10),brass,.02)
-# ---- Sorter itself. The base, posts and brackets carry every elevated part.
-target=sorter
-cx=8.53
-box('Sorter lower mounting deck',(cx,.28,.60),(5.92,3.15,.18),steel,.13)
-box('Sorter brass deck',(cx,.28,.728),(5.78,3.01,.10),brass,.085)
-for x in [5.75,11.31]:
-    for y in [-1.12,1.68]:bolt('Deck anchor',x,y,.792)
-# Physical title on the front face of the deck, not floating text.
-box('Algorithm laboratory plaque',(cx,-1.37,.79),(2.92,.11,.23),ivory,.035)
-text('ALGORITHM LABORATORY','ALGORITHM LABORATORY',(cx,-1.432,.79),.126,ink)
-# Rack: two bolted rear posts and a crossbar supporting decision manifold/hopper.
-for x in [7.86,9.20]:
-    box('Sorter foot',(x,1.23,.855),(.47,.60,.15),coral,.055)
-    for y in [.99,1.47]:bolt('Foot bolt',x,y,.944,.035)
-    box('Rear upright',(x,1.23,1.59),(.24,.28,1.31),steel,.045)
-    box('Upright brass cap',(x,1.23,2.25),(.34,.40,.13),brass,.04)
-box('Hopper load-bearing crossbeam',(cx,1.23,2.28),(1.67,.39,.18),steel,.04)
-box('Manifold support bracket',(cx,.86,2.14),(1.10,.80,.17),brass,.055)
-# Open, thick-walled glass hopper, lathed with separate inner and outer shells.
-def hopper():
-    profile=[(.255,2.43),(.30,2.55),(.46,2.78),(.82,3.32),(.92,3.43),(.87,3.43),(.77,3.30),(.42,2.77),(.25,2.53),(.205,2.43)]
-    n=80;vs=[(cx+r*cos(j*2*pi/n),1.13+r*sin(j*2*pi/n),z) for r,z in profile for j in range(n)]
-    fs=[(k*n+j,k*n+(j+1)%n,((k+1)%len(profile))*n+(j+1)%n,((k+1)%len(profile))*n+j) for k in range(len(profile)) for j in range(n)]
-    return smooth(mesh('Glass hopper · hollow wall',vs,fs,glass))
-hopper();ring('Hopper polished glass lip',(cx,1.13,3.43),.895,.025,glass)
-cyl('Hopper brass neck housing',(cx,1.13,2.40),.34,.28,brass)
-ring('Hopper neck retainer',(cx,1.13,2.54),.29,.033,gold)
-ring('Hopper neck lower retainer',(cx,1.13,2.27),.30,.03,gold)
-# The classifier is a grounded, visible brass/ivory housing with a front dial.
-box('Classifier housing',(cx,.74,2.19),(1.15,.65,.54),steel,.10)
-box('Classifier faceplate',(cx,.395,2.19),(.96,.07,.43),ivory,.055)
-cyl('SORTER_GATE',(cx,.335,2.19),.18,.085,brass,'Y',.015)
-cyl('Gate dark face',(cx,.28,2.19),.122,.040,dark,'Y',.009)
-text('Gate mark','Y',(cx,.256,2.19),.14,ivory)
-for x in [cx-.36,cx+.36]:
-    cyl('Classifier face screw',(x,.35,2.19),.041,.055,gold,'Y',.004,12)
-# Color-coded classifier lamps inset into the supporting crossbeam.
-for j,c in enumerate([blue,amber,coral]):
-    xx=cx+(j-1)*.32
-    cyl('Classifier lamp bezel',(xx,.99,2.30),.085,.055,brass,'Y',.009)
-    cyl('Classifier lamp '+str(j),(xx,.955,2.30),.057,.036,c,'Y',.009)
-# Three diverging paths: each leaves the housing, descends into a tray.
-# Each tube has brass compression collars and a physical brace.
-routes=[
- [(cx,1.13,3.02),(cx,1.13,2.55),(cx,.74,2.19),(7.94,.72,2.12),(7.08,.40,1.88),(6.91,.02,1.39),(6.91,-.31,1.095)],
- [(cx,1.13,3.02),(cx,1.13,2.55),(cx,.74,2.19),(cx,.35,1.99),(cx,.03,1.48),(cx,-.31,1.095)],
- [(cx,1.13,3.02),(cx,1.13,2.55),(cx,.74,2.19),(9.12,.72,2.12),(9.98,.40,1.88),(10.15,.02,1.39),(10.15,-.31,1.095)]]
-colors=[blue,amber,coral];labels=['DATA','LOGIC','SYSTEMS'];sub=['Python · SQL','DSA · Decisions','APIs · Cloud']
-# Each output chute is a true hollow glass tube, not a solid glass rod.
 def hollow_tube(n,pts,outer=.194,inner=.158):
     temp=curve(n+' centerline',pts,.01,glass)
     spline=temp.data.splines[0]
@@ -178,67 +103,171 @@ def hollow_tube(n,pts,outer=.194,inner=.158):
         for j in range(nseg):
             k=(j+1)%nseg;fs.append((a+j,a+nseg+j,a+nseg+k,a+k))
     smooth(mesh(n,v,fs,glass));return [list(p) for p in samples]
+# New materials are chosen for the approved palette and six identifiable paths.
+def color_mat(name, color, metal=0.0, rough=.28):
+    m=bpy.data.materials.new(name);m.use_nodes=True
+    p=m.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Base Color'].default_value=(*color,1)
+    p.inputs['Metallic'].default_value=metal;p.inputs['Roughness'].default_value=rough
+    return m
+purple=color_mat('Amethyst · ceramic',(.36,.11,.63),.12)
+green=color_mat('Verdant · ceramic',(.06,.55,.28),.12)
+orange=color_mat('Tangerine · ceramic',(1,.27,.035),.12)
+red=color_mat('Vermilion · ceramic',(.75,.045,.055),.12)
+yellow=color_mat('Sunflower · ceramic',(1,.71,.05),.1)
+roadmat=color_mat('Ivory road inlay',(.77,.65,.49),.0,.65)
+colors=[blue,green,orange,red,purple,yellow]
+keys=['TOOLS','SKILLS','PROJECTS','ACHIEVEMENTS','RESEARCH','CONTACT']
+names=['Tools & languages','Hard & soft skills','Projects','Certifications & achievements','Research & publications','Contact & profiles']
+# Shift the entire approved identity machine, its path and its plinth onto level one.
+HEIGHT=2.18
+for o in list(roller.objects)+list(shared.objects):
+    if o.parent is None:o.location.z+=HEIGHT
+bpy.context.view_layer.update()
+target=shared
+# One sculpted sandstone arch holds the first-floor ribbon, with a broad open cutout.
+# The rounded top is actually aligned to the underside of the elevated base.
+def arch_support(n,xmid,ymid,width,depth,top,inner_rx,inner_rz):
+    L=xmid-width/2;R=xmid+width/2
+    poly=[(L,.03),(L,top-.32),(L+.22,top),(R-.22,top),(R,top-.32),(R,.03),(xmid+inner_rx,.03)]
+    poly += [(xmid+inner_rx*cos(t*pi/36),.03+inner_rz*sin(t*pi/36)) for t in range(1,36)]
+    poly += [(xmid-inner_rx,.03)]
+    N=len(poly);vs=[(x,ymid+y,z) for y in (-depth/2,depth/2) for x,z in poly]
+    fs=[tuple(range(N-1,-1,-1)),tuple(range(N,2*N))]+[(i,(i+1)%N,(i+1)%N+N,i+N) for i in range(N)]
+    return bevel(mesh(n,vs,fs,sand),.135,6)
+arch_support('Carved first-floor sandstone arch',-.92,.15,7.15,1.76,2.19,2.47,1.62)
+# Curved lower deck. Rounded outline instead of a sharp rectangle.
+cx=13.1; station_x=[8.30,10.22,12.14,14.06,15.98,17.90]; sy=-1.5
+def chain(points,steps=12):
+    arr=[]
+    for i in range(len(points)-1):
+        a,b,c,d=(Vector(points[k]) for k in (max(0,i-1),i,i+1,min(i+2,len(points)-1)))
+        for k in range(steps):
+            t=k/steps;arr.append(tuple(.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)))
+    return arr+[points[-1]]
+outline=[(7.14,-.13),(7.33,1.65),(8.46,2.92),(11.45,3.31),(15.0,3.33),(18.35,2.75),(19.2,1.7),(19.42,-.4),(19.0,-2.47),(17.53,-3.29),(13.15,-3.52),(9.6,-3.26),(7.56,-2.48),(7.14,-.13)]
+# outline clockwise; reverse for top normals.
+outline=chain(outline,9)[:-1];N=len(outline)
+verts=[(x,y,z) for z in (.015,.53) for x,y in outline]
+faces=[tuple(range(N)),tuple(range(2*N-1,N-1,-1))]+[(i,i+N,(i+1)%N+N,(i+1)%N) for i in range(N)]
+platform=bevel(mesh('GROUND_LEVEL_SANDSTONE',verts,faces,sand),.16,6)
+# Downhill road has a continuous sculpted top, variable gradient and precisely aligned endpoints.
+ramp_pts=[(4.22,-.27,2.71),(4.90,-.05,2.71),(5.90,.34,2.48),(6.65,.64,1.80),(7.32,.70,1.05),(8.08,.55,.55)]
+center=chain(ramp_pts,16)
+def ribbon(n,path,width,thickness,m):
+    v=[]
+    for i,p in enumerate(path):
+        a,b=Vector(path[max(0,i-1)]),Vector(path[min(len(path)-1,i+1)])
+        q=Vector((-(b.y-a.y),b.x-a.x,0)).normalized()
+        for h in (0,-thickness):
+            for sign in (-1,1):
+                v.append(tuple(Vector(p)+sign*width/2*q+Vector((0,0,h))))
+    f=[]
+    for i in range(len(path)-1):
+        a=4*i;b=a+4
+        f.extend([(a,b,b+1,a+1),(a+2,a+3,b+3,b+2),(a,a+2,b+2,b),(a+1,b+1,b+3,a+3)])
+    f += [(0,1,3,2),(len(v)-4,len(v)-2,len(v)-1,len(v)-3)]
+    return smooth(bevel(mesh(n,v,f,m),.045,3))
+ribbon('Descending sculpted sandstone road',center,1.68,.37,sand)
+ribbon('Road inset',[(x,y,z+.014) for x,y,z in center],1.32,.023,roadmat)
+# Copper-lined blue conduit descends along the road front edge.
+signal=[(4.80,-.48,.69+HEIGHT),(5.3,-.63,2.82),(6.0,-.46,2.52),(6.65,-.23,1.95),(7.35,-.18,1.31),(8.06,-.35,.70),(8.00,-.80,.70),(8.0,-2.05,.70),(10.0,-2.65,.70),(13.1,-2.95,.70),(16.8,-2.75,.70),(18.53,-1.95,.70),(18.92,-.5,.70)]
+curve('Descending signal casing',signal,.084,pipeglass);curve('Descending luminous blue core',signal,.024,glow)
+for i,p in enumerate(signal[1:]):
+    if i%2:continue
+    a=Vector(signal[max(0,i)]);b=Vector(signal[min(i+2,len(signal)-1)]);t=(b-a).normalized()
+    o=cyl('Channel collar',(p[0],p[1],p[2]),.125,.105,brass,b=.012);o.rotation_euler=t.to_track_quat('Z','Y').to_euler()
+# Organic downhill support has an open arched side below the sloping roadway.
+# The solid ends meet the foundation and deck; it follows the incline rather than using box pillars.
+outline2=[(4.94,.04),(4.94,2.32),(5.70,2.22),(6.40,1.72),(7.22,.73),(7.72,.18),(7.72,.04),(7.05,.04),(6.82,.55),(6.53,.91),(6.18,1.14),(5.85,1.19),(5.56,1.03),(5.34,.71),(5.24,.04)]
+N2=len(outline2);v2=[(x,.33+y,z) for y in (-.49,.49) for x,z in outline2];f2=[tuple(range(N2-1,-1,-1)),tuple(range(N2,2*N2))]+[(i,(i+1)%N2,(i+1)%N2+N2,i+N2) for i in range(N2)]
+bevel(mesh('Carved descending road support',v2,f2,sand),.11,5)
+# ---- Destination deck: a functional sorter, not anonymous color bins.
+target=sorter
+box('Navigation machine steel chassis',(cx,.42,.63),(11.67,4.70,.20),steel,.14)
+box('Navigation machine brass top',(cx,.42,.763),(11.52,4.56,.09),brass,.10)
+for x in [7.49,18.71]:
+    for y in [-1.76,2.50]: bolt('Chassis anchor',x,y,.824,.055)
+# central support frame and branching manifold
+hy=1.6; hz=3.7
+for x in [cx-.78,cx+.78]:
+    box('Manifold mounting foot',(x,1.81,.92),(.71,.80,.21),coral,.085)
+    box('Manifold steel upright',(x,1.81,1.73),(.32,.35,1.54),steel,.055)
+    box('Manifold brass top bracket',(x,1.81,2.52),(.46,.5,.15),brass,.055)
+    for dy in [-.27,.27]:bolt('Manifold support bolt',x,1.81+dy,1.045,.05)
+box('Main manifold body',(cx,1.14,2.53),(2.77,1.08,.62),steel,.13)
+box('Main ivory fascia',(cx,.573,2.52),(2.60,.07,.47),ivory,.06)
+# six visible gate apertures.
+for i,c in enumerate(colors):
+    xx=cx+(i-2.5)*.42
+    cyl('Gate bezel '+str(i),(xx,.52,2.52),.17,.085,gold,'Y',.012)
+    cyl('Gate light '+str(i),(xx,.466,2.52),.105,.035,c,'Y',.01)
+# open glass hopper with rim and shaped thickness
+profile=[(.29,2.88),(.34,3.00),(.56,3.30),(.93,3.85),(1.07,4.04),(1.02,4.04),(.88,3.82),(.51,3.28),(.29,2.98),(.24,2.88)]
+n=72;vs=[(cx+r*cos(j*2*pi/n),hy+r*sin(j*2*pi/n),z) for r,z in profile for j in range(n)]
+fs=[(k*n+j,k*n+(j+1)%n,((k+1)%len(profile))*n+(j+1)%n,((k+1)%len(profile))*n+j) for k in range(len(profile)) for j in range(n)]
+smooth(mesh('DRAW_HOPPER',vs,fs,glass));ring('Hopper upper polished lip',(cx,hy,4.04),1.045,.032,glass)
+cyl('Hopper neck brass',(cx,hy,2.89),.39,.27,brass);ring('Hopper neck polished ring',(cx,hy,3.02),.35,.035,gold)
+for k,(dx,dy,z) in enumerate([(0,0,3.20),(-.28,0,3.45),(.27,.02,3.45),(0,-.26,3.46),(0,.26,3.47),(-.38,-.16,3.70),(-.10,-.22,3.70),(.18,-.24,3.69),(.38,.09,3.71),(.07,.28,3.72),(-.24,.24,3.72),(.00,.03,3.70)]):
+    ball('Hopper ball '+str(k),(cx+dx,hy+dy,z),.13,colors[k%6])
 motion_routes=[]
-for k,(x,c,lab,desc,route) in enumerate(zip([6.91,cx,10.15],colors,labels,sub,routes)):
-    # Separate tube starts at its own face of the manifold rather than overlapping the other channels.
-    pts=[(cx+[-.46,0,.46][k],.43 if k==1 else .74,2.11 if k==1 else 2.19)]+route[3:]
-    samples=hollow_tube('Output glass '+lab,pts)
-    motion_routes.append([[cx,1.13,3.07],[cx,1.13,2.55],[cx,.74,2.19]]+samples)
-    for idx in (0,len(pts)-1):
-        p=Vector(pts[idx]);d=(Vector(pts[min(idx+1,len(pts)-1)])-Vector(pts[max(0,idx-1)])).normalized()
-        o=ring('Chute collar '+lab,p,.199,.032,brass);o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
-    # Low front tray, actual glass walls enclosing balls; steel rail under every wall.
-    by=-.39
-    box('Tray base '+lab,(x,by,.86),(1.42,1.17,.17),steel,.055)
-    box('Tray colored inset '+lab,(x,by,.963),(1.29,1.04,.045),c,.04)
-    for dx in [-.66,.66]:
-        box('Glass sidewall '+lab,(x+dx,by,1.165),(.065,1.13,.39),glass,.012)
-        box('Brass sidewall rail '+lab,(x+dx,by,.995),(.09,1.13,.055),brass,.012)
-    box('Glass rear '+lab,(x,by+.54,1.165),(1.27,.065,.39),glass,.012)
-    box('Glass front '+lab,(x,by-.54,1.11),(1.27,.065,.28),glass,.012)
-    # Braces support output collars over the rear lip.
-    for dx in [-.43,.43]:
-        rod('Outlet support '+lab,(x+dx,by+.47,.99),(x+dx,by+.47,1.39),.045,brass)
-    
-    # Clamp ring perpendicular to the tube; braces meet the outer ring only.
-    q=Vector(route[-2]);v=(Vector(route[-1])-Vector(route[-3])).normalized()
-    clamp=ring('Outlet support clamp '+lab,q,.205,.035,brass);clamp.rotation_euler=v.to_track_quat('Z','Y').to_euler()
-    for dx in [-1,1]:rod('Clamp side arm '+lab,(x+dx*.43,by+.47,1.39),(q.x+dx*.23,q.y,q.z),.044,steel)
-    # Rounded solid label fascia bolted to tray base; text occupies the face.
-    box('Tray label '+lab,(x,-1.04,1.00),(1.30,.15,.25),ivory,.035)
-    text('Category '+lab,lab,(x,-1.122,1.04),.151,ink)
-    text('Skills '+lab,desc,(x,-1.123,.951),.070,ink)
-    # Five stored beads in each output: radius .12; centres safely inside.
-    for j,(dx,dy) in enumerate([(-.38,-.17),(-.12,-.17),(.14,-.17),(.40,-.17),(-.26,.11)]):
-        ball('Stored '+lab+' '+str(j),(x+dx,by+dy,1.116),.119,c)
-# Hopper contents are physically contained in the cone; no suspended or intersecting spheres.
-for i,(dx,dy,z,ci) in enumerate([(0,0,2.77,0),(-.23,0,2.98,1),(.22,0,2.98,2),(0,-.23,2.98,0),(0,.23,2.98,2),(-.36,-.18,3.22,2),(-.12,-.20,3.24,0),(.15,-.22,3.24,1),(.36,.10,3.21,0),(.08,.27,3.23,2),(-.22,.24,3.24,1)]):
-    ball('Hopper sample '+str(i),(cx+dx,1.13+dy,z),.115,colors[ci])
-# Real moving sphere in the browser; rests visibly inside the hopper at start.
-moving=ball('SORTER_PACKET',(cx,1.13,3.07),.114,mint)
-# Low physical sample button at the left end, with a grounded power pedestal.
-box('Sort switch base',(5.91,.03,.84),(.72,.75,.13),steel,.065)
-cyl('Sort switch collar',(5.91,.03,.966),.29,.15,brass)
-cyl('SORT_CONTROL',(5.91,.03,1.06),.226,.10,mint)
-text('Sort switch engraving','SORT',(5.91,.03,1.116),.10,ivory,(0,0,0))
-# Data/input cable from shared signal to switch; ends on actual surfaces.
-curve('Sorter input lead',[(5.30,-.64,.69),(5.52,-.53,.76),(5.63,-.32,.86),(5.68,.03,.93)],.044,blue)
-# ---- Studio setup: original lighting concept, expanded to cover the combined assembly.
+for i,(xx,c,key) in enumerate(zip(station_x,colors,keys)):
+    outlet_x=cx+(i-2.5)*.42
+    # branching curves fan out from six distinct sockets without crossings.
+    pts=[(outlet_x,.45,2.52),(outlet_x,.12,2.39),(outlet_x+(xx-outlet_x)*.56,-.23,2.05),(xx,-.73,1.59),(xx,-1.04,1.22),(xx,-1.50,1.225)]
+    path=hollow_tube('ROUTE_'+str(i),pts,.155,.128)
+    motion_routes.append([[cx,hy,3.55],[cx,hy,3.11],[cx,hy,2.89],[cx,1.12,2.53]]+path)
+    for j in (0,2,4):
+        p=Vector(pts[j]);d=(Vector(pts[min(j+1,5)])-Vector(pts[max(0,j-1)])).normalized()
+        o=ring('Route collar '+key,p,.159,.028,brass);o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+        if j==4:
+            rod('Route brace '+key,(xx,-.92,.85),(xx,-.92,1.21),.056,steel)
+    box('STATION_'+str(i)+'_BASE',(xx,sy,.927),(1.77,1.39,.22),steel,.07)
+    box('STATION_'+str(i)+'_INSET',(xx,sy,1.06),(1.62,1.22,.06),c,.05)
+    for dx in [-.80,.80]:
+        box('STATION_'+str(i)+'_SIDE',(xx+dx,sy,1.27),(.067,1.30,.40),glass,.015)
+        box('Tray brass rail '+key,(xx+dx,sy,1.097),(.09,1.31,.045),gold,.012)
+    box('STATION_'+str(i)+'_FRONT',(xx,sy-.63,1.24),(1.53,.065,.32),glass,.012)
+    box('STATION_'+str(i)+'_BACK',(xx,sy+.63,1.27),(1.53,.065,.37),glass,.012)
+    # engraved front fascia large enough to read, no outside UI.
+    box('STATION_'+str(i)+'_NAME',(xx,sy-.71,1.005),(1.75,.145,.35),ivory,.047)
+    text('STATION_'+str(i)+'_LABEL',key,(xx,sy-.787,1.052),.126 if i==3 else .162,ink)
+    short=['Languages / tools','Hard / soft','Portfolio work','Certificates / awards','Papers / study','Media / contact'][i]
+    text('STATION_'+str(i)+'_SUB',short,(xx,sy-.787,.938),.082,ink)
+    # a small illuminated bead with an engraved icon marks each destination.
+    for j,dx in enumerate([-.52,-.26,.0,.26,.52]):
+        ball('Station sample '+key+str(j),(xx+dx,sy-.34,1.218),.108,c)
+    # hinged display body; interactive browser animates an equivalent physical portrait panel.
+    box('STATION_'+str(i)+'_DISPLAY_BASE',(xx,sy+.42,1.45),(1.55,.29,.11),ivory,.035)
+    cyl('STATION_'+str(i)+'_HINGE',(xx,sy+.44,1.49),.085,1.42,brass,'X',.012)
+    # Per-station physical redraw button, available without returning manually.
+    cyl('Station redraw collar '+key,(xx+.64,sy+.42,1.59),.105,.08,brass,b=.01)
+    cyl('REDRAW_STATION_'+str(i),(xx+.64,sy+.42,1.64),.079,.043,ivory,b=.008)
+    text('REDRAW_MARK_'+str(i),'R',(xx+.64,sy+.42,1.665),.073,ink,(0,0,0))
+# Two large grounded physical controls on center front; set clear visual direction.
+for name,label,x,col in [('DRAW_CONTROL','TAP TO DRAW',10.55,mint),('REDRAW_CONTROL','REDRAW',15.67,ivory)]:
+    yy=-2.72
+    box(name+'_BASE',(x,yy,.615),(1.76,.58,.17),steel,.05)
+    box(name+'_PLATE',(x,yy,.73),(1.64,.47,.09),brass,.04)
+    box(name,(x,yy,.824),(1.38,.35,.109),col,.058)
+    text(name+'_TEXT',label,(x,yy,.882),.115,ink,(0,0,0))
+# Connected portfolio insignia on the machine's top, readable during descent.
+box('Physical routing identification',(cx,2.22,.866),(3.05,.51,.09),ivory,.05)
+text('Physical routing label','PORTFOLIO ROUTER',(cx,2.22,.918),.18,ink,(0,0,0))
+# Optional subtle metal fasteners and accent joints; no decorative filler.
+for a in [8.3,12.14,15.98,17.9]:
+    for b in [-1.85,2.38]:bolt('Precision deck fastener',a,b,.821,.035)
+# ---- Stage lighting and camera.
 target=studio
 def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
 for o in studio.objects:
     if o.type=='LIGHT':
-        o.location.x+=3.6;o.data.energy*=1.35;o.data.size*=1.25;aim(o,(3.7,0,1))
-cam=scene.camera;cam.location=(-1.9,-18.8,10.2);aim(cam,(3.9,.05,1.05));cam.data.lens=41
-scene.cycles.samples=100;scene.cycles.use_denoising=False;scene.cycles.adaptive_threshold=.025
-scene.render.resolution_x=1800;scene.render.resolution_y=1050;scene.render.resolution_percentage=100
-scene.render.filepath=str(OUT/'Engineering_World_Render.png')
-# Save next interface and exact shared route.
-manifest={'portion':2,'name':'Algorithm laboratory','path':path,'routes':motion_routes,'classes':labels,'interface':{'x':12.45,'back_y':1.45,'front_y':-.42,'base_top_z':.52,'base_bottom_z':.02,'pipe_center':path[-1],'pipe_radius':.092,'pipe_direction':list((Vector(path[-1])-Vector(path[-2])).normalized())},'sorter':{'packet':'SORTER_PACKET','control':'SORT_CONTROL','gate':'SORTER_GATE','hopper_center':[cx,1.13,3.07],'ball_radius':.114,'tube_inner_radius':.158,'tray_centers':[[x,-.39,1.116] for x in [6.91,cx,10.15]]}}
+        o.location.x+=7.0;o.location.z+=3.4;o.data.energy*=2.2;o.data.size*=1.5;aim(o,(7.5,0,1.3))
+cam=scene.camera;cam.location=(0.5,-24.5,15.6);aim(cam,(7.1,0,2.0));cam.data.lens=38
+scene.cycles.samples=48;scene.cycles.use_denoising=False;scene.cycles.adaptive_threshold=.05
+scene.render.resolution_x=1600;scene.render.resolution_y=1000;scene.render.resolution_percentage=100
+scene.render.filepath=str(OUT/'Portfolio_World_Render.png')
+old=json.loads((ROOT.parent/'01-identity-roller/world_module.json').read_text())
+manifest={'height':HEIGHT,'path':[[x,y,z+HEIGHT] for x,y,z in old['path']]+signal[1:], 'routes':motion_routes,'station_centers':[[x,sy,1.35] for x in station_x], 'hopper':[cx,hy,3.55], 'labels':names,'keys':keys,'colors':['#257bb8','#32ae71','#ee7b26','#d63f45','#9c65d6','#e3b32e'],'ramp':ramp_pts}
 (OUT/'world_module.json').write_text(json.dumps(manifest,indent=2))
-bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Engineering_World.blend'),compress=True)
-if not os.getenv('SKIP_RENDER'):
-    if os.getenv('QUICK'):
-        scene.render.resolution_percentage=55;scene.cycles.samples=24;scene.render.filepath=str(OUT/'quick.png')
-    bpy.ops.render.render(write_still=True)
+bpy.ops.file.pack_all();bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Engineering_World.blend'),compress=True)

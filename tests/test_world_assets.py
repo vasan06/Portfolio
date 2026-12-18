@@ -30,7 +30,7 @@ class WorldAssetTests(unittest.TestCase):
         with (MODULE / 'renders' / 'Engineering_World_Render.png').open('rb') as f:
             self.assertEqual(f.read(8), b'\x89PNG\r\n\x1a\n')
             self.assertEqual(f.read(8), b'\x00\x00\x00\rIHDR')
-            self.assertEqual(struct.unpack('>II', f.read(8)), (1800, 1050))
+            self.assertEqual(struct.unpack('>II', f.read(8)), (1680, 1000))
 
     def test_glb_hierarchy_and_budget(self):
         with GLB.open('rb') as f:
@@ -49,8 +49,8 @@ class WorldAssetTests(unittest.TestCase):
             if 'indices' in p
         )
         self.assertGreater(triangles, 180000)
-        self.assertLess(triangles, 320000)
-        for name in ['WORLD_RIBBON','WORLD_SIGNAL_PIPE','SORT_CONTROL','SORTER_GATE','SORTER_PACKET']:
+        self.assertLess(triangles, 400000)
+        for name in ['WORLD_RIBBON_01','GROUND_LEVEL_SANDSTONE','DRAW_CONTROL','REDRAW_CONTROL','DRAW_HOPPER'] + [f'ROUTE_{i}' for i in range(6)] + [f'STATION_{i}_BASE' for i in range(6)]:
             self.assertIn(name,nodes)
 
     def test_world_assembly_and_seam(self):
@@ -70,10 +70,14 @@ class WorldAssetTests(unittest.TestCase):
         self.assertEqual(module['path'][-1], seam['pipe_center'])
         combined=read_json(ROOT/world['master']['interface'])
         for a,b in zip(combined['path'],module['path']):
-            for u,v in zip(a,b): self.assertAlmostEqual(u,v,places=5)
-        self.assertEqual(combined['path'][-1],combined['interface']['pipe_center'])
-        self.assertEqual(len(combined['routes']),3)
-        self.assertGreater(combined['sorter']['tube_inner_radius'],combined['sorter']['ball_radius'])
+            self.assertAlmostEqual(a[0],b[0],places=5)
+            self.assertAlmostEqual(a[1],b[1],places=5)
+            self.assertAlmostEqual(a[2],b[2]+combined['height'],places=5)
+        self.assertEqual(len(combined['routes']),6)
+        self.assertEqual(len(combined['station_centers']),6)
+        self.assertEqual(combined['keys'],['TOOLS','SKILLS','PROJECTS','ACHIEVEMENTS','RESEARCH','CONTACT'])
+        self.assertGreater(combined['ramp'][0][2]-combined['ramp'][-1][2],2)
+        self.assertEqual(world['portions'][1]['status'],'approved-module')
         self.assertEqual(len(module['reels']), 3)
         self.assertTrue(all(len(r['faces']) == 4 for r in module['reels']))
 
