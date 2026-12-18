@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "source": "approved Portion 01 material direction",
+  "coordinateSystem": "Blender Z-up",
+  "materials": [
+    {
+      "name": "sandstone",
+      "role": "continuous substrate"
+    },
+    {
+      "name": "ivory",
+      "role": "ceramic physical exhibit"
+    },
+    {
+      "name": "brass",
+      "role": "machined bearings, collars and supports"
+    },
+    {
+      "name": "brushed-metal",
+      "role": "mechanical bases and axles"
+    },
+    {
+      "name": "optical-glass",
+      "role": "transparent supported conduit"
+    },
+    {
+      "name": "electric-blue",
+      "role": "signal glow"
+    },
+    {
+      "name": "coral",
+      "role": "mounting/details"
+    },
+    {
+      "name": "mint",
+      "role": "selector details"
+    },
+    {
+      "name": "amber",
+      "role": "status accents"
+    }
+  ],
+  "notes": "Reuse exact master material recipes from the approved model before introducing any new material."
+}
