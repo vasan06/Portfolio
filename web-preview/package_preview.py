@@ -5,9 +5,9 @@ import base64
 import io
 
 ROOT = Path(__file__).resolve().parent
-MODULE = ROOT.parent / 'portions' / '01-identity-roller'
-MODEL = MODULE / 'geometry' / 'Portion_01_Roller.glb'
-RENDER = MODULE / 'renders' / 'Portion_01_Roller_Render.png'
+MODULE = ROOT.parent / 'world-assembly'
+MODEL = MODULE / 'geometry' / 'Engineering_World.glb'
+RENDER = MODULE / 'renders' / 'Engineering_World_Render.png'
 MANIFEST = MODULE / 'world_module.json'
 DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
@@ -25,6 +25,7 @@ for placeholder, value in values.items():
     if html.count(placeholder) != 1:
         raise ValueError(f'Expected exactly one template placeholder: {placeholder}')
     html = html.replace(placeholder, value)
-target = DIST / 'Portion_01_Roller_Preview.html'
+target = DIST / 'Engineering_World_Preview.html'
 target.write_text(html, encoding='utf-8')
 print(f'Built {target.name} ({target.stat().st_size:,} bytes)')
+
