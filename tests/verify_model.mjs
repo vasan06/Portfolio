@@ -5,7 +5,7 @@ import {Box3,Vector3} from '../web-preview/node_modules/three/build/three.module
 import {reelFinish} from '../web-preview/src/reel-math.js';
 
 globalThis.ProgressEvent ??= class ProgressEvent {};
-const path = new URL('../portions/01-identity-roller/geometry/Portion_01_Roller.glb', import.meta.url);
+const path = new URL('../world-assembly/geometry/Engineering_World.glb', import.meta.url);
 const buffer = readFileSync(path);
 const model = await new GLTFLoader().parseAsync(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength),'');
 const reels = [1,2,3].map(i=>model.scene.getObjectByName('REEL_'+i));
@@ -30,3 +30,24 @@ for(let index=0;index<3;index++)for(let from=0;from<4;from++)for(let to=0;to<4;t
  assert.ok(finish<start && Math.abs(Math.sin((finish-desired)/2))<1e-9,'Reel must stop at selected detent');
 }
 console.log('GLB reel bounds, independent pivots, readout and 48 detent transitions verified.',{gaps});
+
+
+// Actual GLB nodes and route endpoints; retain the Build 1 pivot checks above.
+const get = name => model.scene.getObjectByName(name);
+for (const name of ['WORLD_RIBBON','WORLD_SIGNAL_PIPE','SORT_CONTROL','SORTER_GATE','SORTER_PACKET'])
+ assert.ok(get(name),'Missing '+name);
+assert.equal(model.scene.getObjectByName('WORLD_RIBBON_01'),undefined,'Old overlapping sandstone removed');
+const world = JSON.parse(readFileSync(new URL('../world-assembly/world_module.json',import.meta.url)));
+const {classes,classify,routePoint}=await import('../web-preview/src/sorter-math.js');
+for (let i=0;i<30;i++) assert.equal(classify(i),i%3);
+for (let i=0;i<3;i++){
+ const r=world.routes[i];assert.deepEqual(routePoint(r,0),r[0]);
+ assert.ok(routePoint(r,1).every((v,j)=>Math.abs(v-r.at(-1)[j])<1e-8));
+ assert.ok(r.at(-1).every((v,j)=>Math.abs(v-world.sorter.tray_centers[i][j])<.10));
+ // Actual mesh outlet bounding box contains the end point.
+ const outlet=get('Output_glass_'+classes[i].name) || get('Output glass '+classes[i].name);
+ assert.ok(outlet, 'Missing tube '+classes[i].name);
+ const end=r.at(-1);const box=new Box3().setFromObject(outlet);
+ assert.ok(box.clone().expandByScalar(.01).containsPoint(new Vector3(end[0],end[2],-end[1])));
+}
+console.log('Sorter nodes, deterministic classification, route endpoints and actual glass outlet bounds verified.');
