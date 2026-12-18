@@ -11,7 +11,7 @@
 - Contributor strategy, issue/PR templates, architecture, metadata proposal and review checklist.
 
 ### Validation
-The imported binary geometry and render were checked against their original Git object hashes. Previous model validation established three independent reel pivots, approximately 0.125 lateral clearance and 156,758 triangles. Fresh CI, browser interaction and device FPS must be verified separately.
+The imported binary geometry and render were checked against their original Git object hashes. Previous model validation established three independent reel pivots, approximately 0.125 lateral clearance and 156,758 triangles. Fresh CI [passed](https://github.com/vasan06/Portfolio/actions/runs/50335626332) on head `1343192a`, including the generated HTML artifact. Live browser interaction and device FPS remain for manual review.
 
 ### Scope
 Portion 01 only. Portions 02–07 remain planned; no unapproved assets generated. No production deployment or tag/release published. Do not merge the review candidate until the owner approves.
