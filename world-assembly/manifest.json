@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "world": "Engineering World",
+  "units": "shared Blender model units",
+  "sourceCoordinateSystem": "Z-up",
+  "webCoordinateSystem": "Y-up",
+  "portions": [
+    {
+      "id": 1,
+      "name": "Signal Origin / Identity roller",
+      "path": "portions/01-identity-roller",
+      "status": "approved-module",
+      "interface": "portions/01-identity-roller/world_module.json",
+      "geometry": "portions/01-identity-roller/geometry/Portion_01_Roller.glb"
+    },
+    {
+      "id": 2,
+      "name": "Algorithm laboratory",
+      "path": "portions/02-algorithm-lab",
+      "status": "planned"
+    },
+    {
+      "id": 3,
+      "name": "Cloud and code",
+      "path": "portions/03-cloud-code",
+      "status": "planned"
+    },
+    {
+      "id": 4,
+      "name": "Robotic crane",
+      "path": "portions/04-robotic-crane",
+      "status": "planned"
+    },
+    {
+      "id": 5,
+      "name": "Contributions and research",
+      "path": "portions/05-contributions-research",
+      "status": "planned"
+    },
+    {
+      "id": 6,
+      "name": "Dashboard",
+      "path": "portions/06-dashboard",
+      "status": "planned"
+    },
+    {
+      "id": 7,
+      "name": "Mobile",
+      "path": "portions/07-mobile",
+      "status": "planned"
+    }
+  ],
+  "integrationRule": "Maintain one continuous sandstone ribbon and signal conduit; join at previous module's exit before bevel. No unsupported or overlapping exhibits."
+}

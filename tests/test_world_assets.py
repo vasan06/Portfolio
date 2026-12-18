@@ -1,0 +1,73 @@
+"""Offline checks of approved binary content and module interface."""
+import hashlib
+import json
+import struct
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / 'portions' / '01-identity-roller'
+GLB = MODULE / 'geometry' / 'Portion_01_Roller.glb'
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+class WorldAssetTests(unittest.TestCase):
+    def test_asset_integrity(self):
+        for asset in read_json(MODULE / 'asset-checksums.json')['assets']:
+            p = ROOT / asset['path']
+            with self.subTest(asset=p.name):
+                self.assertTrue(p.is_file())
+                data = p.read_bytes()
+                self.assertEqual(len(data), asset['size'])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), asset['sha256'])
+                header = f'blob {len(data)}\0'.encode()
+                self.assertEqual(hashlib.sha1(header + data).hexdigest(), asset['gitBlobSha'])
+
+    def test_source_asset_formats(self):
+        with (MODULE / 'geometry' / 'Portion_01_Roller.blend').open('rb') as f:
+            self.assertEqual(f.read(7), b'BLENDER')
+        with (MODULE / 'renders' / 'Portion_01_Roller_Render.png').open('rb') as f:
+            self.assertEqual(f.read(8), b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(f.read(8), b'\x00\x00\x00\rIHDR')
+            self.assertEqual(struct.unpack('>II', f.read(8)), (1600, 1000))
+
+    def test_glb_hierarchy_and_budget(self):
+        with GLB.open('rb') as f:
+            magic, version, total = struct.unpack('<4sII', f.read(12))
+            self.assertEqual((magic, version, total), (b'glTF', 2, GLB.stat().st_size))
+            length, chunk_type = struct.unpack('<II', f.read(8))
+            self.assertEqual(chunk_type, 0x4E4F534A)
+            gltf = json.loads(f.read(length))
+        nodes = {node.get('name'): node for node in gltf['nodes']}
+        for name in ['REEL_1', 'REEL_2', 'REEL_3', 'READOUT_HINGE']:
+            self.assertIn(name, nodes)
+            self.assertTrue(nodes[name].get('children'))
+        triangles = sum(
+            gltf['accessors'][p['indices']]['count'] // 3
+            for m in gltf['meshes'] for p in m['primitives']
+            if 'indices' in p
+        )
+        self.assertEqual(triangles, 156758)
+        self.assertLess(triangles, 200000)
+
+    def test_world_assembly_and_seam(self):
+        world = read_json(ROOT / 'world-assembly' / 'manifest.json')
+        self.assertEqual([p['id'] for p in world['portions']], list(range(1, 8)))
+        self.assertEqual(world['portions'][0]['status'], 'approved-module')
+        for portion in world['portions']:
+            self.assertTrue((ROOT / portion['path']).is_dir())
+        module = read_json(ROOT / world['portions'][0]['interface'])
+        seam = module['interface']
+        self.assertEqual(seam['x'], 4.8)
+        self.assertEqual(seam['base_top_z'], 0.52)
+        self.assertEqual(seam['base_bottom_z'], 0.02)
+        self.assertEqual(seam['back_y'], 1.04)
+        self.assertEqual(seam['front_y'], -0.83)
+        self.assertEqual(seam['pipe_radius'], 0.092)
+        self.assertEqual(module['path'][-1], seam['pipe_center'])
+        self.assertEqual(len(module['reels']), 3)
+        self.assertTrue(all(len(r['faces']) == 4 for r in module['reels']))
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

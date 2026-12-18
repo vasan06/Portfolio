@@ -1,0 +1,43 @@
+name: Validate portfolio world
+
+on:
+  push:
+    branches: ['build-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify approved binary assets and assembly contract
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Install preview dependencies
+        run: |
+          npm --prefix web-preview install --no-audit --no-fund
+          python -m pip install -r web-preview/requirements.txt
+      - name: Verify real GLB pivots, clearances and reel detents
+        run: node tests/verify_model.mjs
+      - name: Build offline browser preview
+        run: npm --prefix web-preview run build
+      - name: Verify generated preview contains canonical model
+        run: python tests/verify_preview.py
+      - name: Publish self-contained preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-world-build-1-preview
+          path: web-preview/dist/Portion_01_Roller_Preview.html
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,162 @@
+{
+  "portion": 1,
+  "name": "Signal Origin \u2014 identity roller",
+  "interface": {
+    "x": 4.8,
+    "back_y": 1.04,
+    "front_y": -0.83,
+    "base_top_z": 0.52,
+    "base_bottom_z": 0.02,
+    "pipe_center": [
+      4.8,
+      -0.48,
+      0.69
+    ],
+    "pipe_radius": 0.092,
+    "pipe_direction": [
+      0.97142,
+      0.23746,
+      0
+    ],
+    "join_strategy": "Extend the existing pipe spline and join the two sandstone outlines before the final bevel; avoid a seam or overlapping standalone blocks."
+  },
+  "path": [
+    [
+      -4.64,
+      0.69,
+      0.72
+    ],
+    [
+      -4.56,
+      0.1,
+      0.7
+    ],
+    [
+      -4.26,
+      -0.8,
+      0.69
+    ],
+    [
+      -3.67,
+      -1.54,
+      0.69
+    ],
+    [
+      -2.78,
+      -1.89,
+      0.69
+    ],
+    [
+      -1.47,
+      -2.04,
+      0.69
+    ],
+    [
+      -0.05,
+      -1.98,
+      0.69
+    ],
+    [
+      1.46,
+      -1.69,
+      0.69
+    ],
+    [
+      2.65,
+      -1.37,
+      0.69
+    ],
+    [
+      3.7,
+      -0.92,
+      0.69
+    ],
+    [
+      4.35,
+      -0.59,
+      0.69
+    ],
+    [
+      4.8,
+      -0.48,
+      0.69
+    ]
+  ],
+  "reels": [
+    {
+      "x": -2.24,
+      "name": "ABOUT",
+      "faces": [
+        [
+          "person",
+          "ABOUT"
+        ],
+        [
+          "code",
+          "BUILD"
+        ],
+        [
+          "target",
+          "FOCUS"
+        ],
+        [
+          "spark",
+          "MINDSET"
+        ]
+      ]
+    },
+    {
+      "x": -0.89,
+      "name": "EDUCATION",
+      "faces": [
+        [
+          "cap",
+          "EDUCATION"
+        ],
+        [
+          "building",
+          "PSG CAS"
+        ],
+        [
+          "calendar",
+          "2023\u201328"
+        ],
+        [
+          "book",
+          "SYSTEMS"
+        ]
+      ]
+    },
+    {
+      "x": 0.46,
+      "name": "EXPERIENCE",
+      "faces": [
+        [
+          "laptop",
+          "EXPERIENCE"
+        ],
+        [
+          "cloud",
+          "CLOUD"
+        ],
+        [
+          "network",
+          "SYSTEMS"
+        ],
+        [
+          "check",
+          "DELIVERY"
+        ]
+      ]
+    }
+  ],
+  "world_order": [
+    "Identity roller",
+    "Algorithm section",
+    "Cloud and code",
+    "Crane mechanism",
+    "Contributions and research paper",
+    "Dashboard",
+    "Mobile"
+  ]
+}
