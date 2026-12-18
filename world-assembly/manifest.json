@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "world": "Engineering World",
   "units": "shared Blender model units",
   "sourceCoordinateSystem": "Z-up",
@@ -11,13 +11,16 @@
       "path": "portions/01-identity-roller",
       "status": "approved-module",
       "interface": "portions/01-identity-roller/world_module.json",
-      "geometry": "portions/01-identity-roller/geometry/Portion_01_Roller.glb"
+      "collection": "01 \u00b7 Signal Origin"
     },
     {
       "id": 2,
-      "name": "Algorithm laboratory",
+      "name": "Portfolio routing laboratory",
       "path": "portions/02-algorithm-lab",
-      "status": "planned"
+      "status": "approved-module",
+      "collection": "02 \u00b7 Portfolio routing laboratory",
+      "source": "portions/02-algorithm-lab/extend_world.py",
+      "interface": "world-assembly/world_module.json"
     },
     {
       "id": 3,
@@ -50,5 +53,22 @@
       "status": "planned"
     }
   ],
-  "integrationRule": "Maintain one continuous sandstone ribbon and signal conduit; join at previous module's exit before bevel. No unsupported or overlapping exhibits."
+  "integrationRule": "Preserve the elevated Portion 1 and smooth descending sandstone roadway with continuous signal conduit. Portion 2 uses a six-output navigation router with direct selection and redraw. Further elevation and exhibit layout remain pending owner approval.",
+  "master": {
+    "blend": "world-assembly/geometry/Engineering_World.blend",
+    "geometry": "world-assembly/geometry/Engineering_World.glb",
+    "render": "world-assembly/renders/Engineering_World_Render.png",
+    "interface": "world-assembly/world_module.json"
+  },
+  "navigation": {
+    "colors": {
+      "blue": "Languages & tools",
+      "green": "Hard & soft skills",
+      "orange": "Projects",
+      "red": "Certifications & achievements",
+      "purple": "Research & publications",
+      "yellow": "Contact & profiles"
+    },
+    "interaction": "Tap physical controls or stations; random draws use a non-repeating shuffled bag; redraw available in-world; scroll to travel, drag/orbit, Shift-scroll/pinch to zoom."
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "path": "world-assembly/geometry/Engineering_World.blend",
+      "size": 1911215,
+      "sha256": "2b398192d4d53adbacbb88db2e52d1ebc07e35b26d43395392a22a92679ba1b1",
+      "gitBlobSha": "08039456c9a02db4f6f546028778d696944dd107"
+    },
+    {
+      "path": "world-assembly/geometry/Engineering_World.glb",
+      "size": 10044700,
+      "sha256": "264a821f10ffe19f90e7bf581d4747ea64d912499309b7e4ea5f1c029930355c",
+      "gitBlobSha": "b502a39865eb20ad821b942528f5b3d022b56523"
+    },
+    {
+      "path": "world-assembly/renders/Engineering_World_Render.png",
+      "size": 2897280,
+      "sha256": "0313a85a897c0bafc067412f953af2aa1261310266a5f5fa693326d173ffa349",
+      "gitBlobSha": "3d0ce63d8c2e08ae26bfa5302edca9c69f31f3c1"
+    }
+  ]
+}

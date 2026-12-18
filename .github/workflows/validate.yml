@@ -22,13 +22,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify approved binary assets and assembly contract
+      - name: Verify master assets and assembly contract
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Install preview dependencies
         run: |
           npm --prefix web-preview install --no-audit --no-fund
           python -m pip install -r web-preview/requirements.txt
-      - name: Verify real GLB pivots, clearances and reel detents
+      - name: Verify reel pivots, sorter routes and clearances
         run: node tests/verify_model.mjs
       - name: Build offline browser preview
         run: npm --prefix web-preview run build
@@ -37,7 +37,8 @@ jobs:
       - name: Publish self-contained preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: engineering-world-build-1-preview
-          path: web-preview/dist/Portion_01_Roller_Preview.html
+          name: engineering-world-preview
+          path: web-preview/dist/Engineering_World_Preview.html
           if-no-files-found: error
           retention-days: 14
+

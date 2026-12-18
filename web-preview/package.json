@@ -1,10 +1,10 @@
 {
   "name": "engineering-world-preview",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "bundle": "esbuild src/roller.js --bundle --minify --format=iife --outfile=bundle.js",
+    "bundle": "esbuild src/world.js --bundle --minify --format=iife --outfile=bundle.js",
     "build": "npm run bundle && python package_preview.py"
   },
   "dependencies": {
@@ -14,3 +14,4 @@
     "esbuild": "0.25.12"
   }
 }
+

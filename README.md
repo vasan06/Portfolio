@@ -1,35 +1,54 @@
 # Engineering World — Interactive 3D Portfolio
 
-A miniature software-engineering world for Keerthivasan R. Seven grounded mechanical exhibits form **one continuous sandstone ribbon**, connected by a transparent blue data pipeline. Real projects, experience, education and engineering skills are revealed through the physical mechanisms, not conventional UI cards.
+A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
-## Build 1
-The approved identity roller is the first module. The remaining six portions are reserved but intentionally not modelled.
-- Editable Blender geometry, optimized GLB, procedural modelling source and Cycles render.
-- Independent reel pivots, physical controls, anchored readout and a published assembly-interface contract.
-- A reusable real-time Three.js preview and automated build/test gates.
+## Build 2 — approved routing revision
 
-## World order
+Portion 1 is raised on a carved sandstone arch. A descending road and continuous blue signal conduit connect it to the lower-level Portfolio Router. The transparent hopper, six branch tubes and physically labelled destinations form an interactive navigation mechanism.
+
+- Blue — Languages & tools
+- Green — Hard & soft skills
+- Orange — Projects
+- Red — Certifications & achievements
+- Purple — Research & publications
+- Yellow — Contact & profiles
+
+Tap the physical hopper or **TAP TO DRAW** switch to release a ball. The non-repeating draw bag selects a destination; the camera follows that ball, and a physical display rises at its tray. Tap any selected tray to visit it directly. Redraw via the physical switch, station knob, or display. Drag to orbit/tilt; scroll to travel between levels; Shift-scroll or pinch to zoom. On touch, vertical swipe travels and horizontal drag rotates. All external menus, progress bars and headers are removed.
+
+Actual project and skill examples are displayed. Research, contact and certification details that have not been confirmed are explicitly marked as pending; no invented credentials are claimed.
+
 | Portion | Exhibit | Status |
 |---|---|---|
-| 01 | Signal Origin / Identity roller | Approved design; integration validation pending |
-| 02 | Algorithm laboratory | Planned |
-| 03 | Cloud and code | Planned |
-| 04 | Robotic crane | Planned |
-| 05 | Contributions and research | Planned |
-| 06 | Dashboard | Planned |
-| 07 | Mobile | Planned |
+| 01 | Signal Origin / Identity roller | Approved |
+| 02 | Portfolio Router | Approved |
+| 03–07 | Future detailed exhibits | Pending layout and owner approval |
 
-## Repository map
-- `portions/`: one module per numbered exhibit
-- `shared-materials/`: common palette and material contract
-- `world-assembly/`: shared coordinates, interfaces and ordered module manifest
-- `web-preview/`: reproducible browser preview source
-- `tests/`: geometry, integrity, reel and build verification
-- `docs/`: architecture, workflow and handoff
+## Master and runtime
 
-See [Handoff](docs/HANDOFF.md), [Architecture](docs/ARCHITECTURE.md), [Contributing](CONTRIBUTING.md), and [Release notes](CHANGELOG.md).
+- `world-assembly/geometry/Engineering_World.blend` — editable combined master.
+- `world-assembly/geometry/Engineering_World.glb` — browser model.
+- `world-assembly/renders/Engineering_World_Render.png` — Cycles reference render.
+- `world-assembly/world_module.json` — elevation, route geometry and station data.
+- `portions/` — modelling sources; **do not change approved portions without preview and owner approval**.
+- `web-preview/` — interactive preview source.
+- `tests/` — asset, model, route and simulated runtime checks.
 
-## Preview
-Use the GitHub Actions **Validate portfolio world** workflow artifact for the self-contained HTML preview. Open it in a WebGL2-capable browser (no local installation needed for viewing). In a development environment, run the build instructions in [web-preview/README.md](web-preview/README.md).
+The existing GitHub Actions workflow packages a self-contained HTML preview. Open the downloaded HTML in a WebGL2-capable desktop browser; no Blender install is required.
 
-The Cycles render is the visual benchmark; live WebGL fidelity and device FPS still require review.
+```sh
+npm --prefix web-preview install --no-audit --no-fund
+python -m pip install -r web-preview/requirements.txt
+npm --prefix web-preview run build
+python -m unittest discover -s tests -p 'test_*.py' -v
+node tests/verify_model.mjs
+node tests/verify_runtime.mjs
+python tests/verify_preview.py
+```
+
+The preview targets 30 FPS with material batching, adaptive resolution and a compact offline model. Actual hardware FPS and WebGL visual quality still require browser testing on the target device.
+
+## Rebuilding the source
+
+Build or recover the approved standalone Portion 1 Blender master from repository history. Set `WORLD_SOURCE` to its absolute path and `WORLD_OUT` to a temporary output directory; run `blender -b --python portions/02-algorithm-lab/extend_world.py`. The source preserves the reel mechanism while constructing its elevated plinth, descending road and six-output router. Export the combined master with `WORLD_OUT` set and `blender -b --python world-assembly/modeling/export_world.py`. Use `world-assembly/modeling/render_world.py` to recreate the Cycles render. Copy verified outputs into the canonical asset paths and update their checksums.
+
+The `build-2` branch remains the approved work-in-progress branch. The owner reviews and merges; no automatic main-branch merge.

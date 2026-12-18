@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {GLTFLoader} from '../web-preview/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
-import {Box3,Vector3} from '../web-preview/node_modules/three/build/three.module.js';
+import {Box3,Vector3,Raycaster,CatmullRomCurve3} from '../web-preview/node_modules/three/build/three.module.js';
 import {reelFinish} from '../web-preview/src/reel-math.js';
 
 globalThis.ProgressEvent ??= class ProgressEvent {};
-const path = new URL('../portions/01-identity-roller/geometry/Portion_01_Roller.glb', import.meta.url);
+const path = new URL('../world-assembly/geometry/Engineering_World.glb', import.meta.url);
 const buffer = readFileSync(path);
 const model = await new GLTFLoader().parseAsync(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength),'');
 const reels = [1,2,3].map(i=>model.scene.getObjectByName('REEL_'+i));
@@ -30,3 +30,36 @@ for(let index=0;index<3;index++)for(let from=0;from<4;from++)for(let to=0;to<4;t
  assert.ok(finish<start && Math.abs(Math.sin((finish-desired)/2))<1e-9,'Reel must stop at selected detent');
 }
 console.log('GLB reel bounds, independent pivots, readout and 48 detent transitions verified.',{gaps});
+
+
+
+// Validate the six physical destination routes against the canonical geometry.
+const world = JSON.parse(readFileSync(new URL('../world-assembly/world_module.json',import.meta.url)));
+const {makeDrawBag,PORTFOLIO,COLORS}=await import('../web-preview/src/route-logic.js');
+const get=n=>{const o=model.scene.getObjectByName(n);assert.ok(o,'Missing '+n);return o;};
+const v=([x,y,z])=>new Vector3(x,z,-y);
+get('DRAW_CONTROL');get('REDRAW_CONTROL');get('DRAW_HOPPER');get('DATA_PACKET');
+assert.equal(PORTFOLIO[2].title,'Projects');assert.equal(PORTFOLIO[3].title,'Certifications & achievements');
+assert.equal(COLORS.length,6);assert.equal(world.routes.length,6);
+const bag=makeDrawBag(()=>.317);
+for(let j=0;j<10;j++)assert.equal(new Set(Array.from({length:6},()=>bag.draw())).size,6);
+assert.equal(makeDrawBag(()=>.42).choose(2),2);
+const ray=new Raycaster();
+for(let i=0;i<6;i++){
+  get('ROUTE_'+i);const tray=get('STATION_'+i+'_BASE');get('REDRAW_STATION_'+i);
+  const path=new CatmullRomCurve3(world.routes[i].map(v),false,'centripetal');
+  const dest=path.getPointAt(1),bbox=new Box3().setFromObject(tray),cx=(bbox.min.x+bbox.max.x)/2;
+  assert.ok(Math.abs(dest.x-cx)<.07,'Ball must land in the corresponding tray');
+  assert.ok(dest.y>bbox.max.y+.09,'Ball must rest above tray floor');
+  assert.ok(path.getLength()>1.5);
+  const label=new Box3().setFromObject(get('STATION_'+i+'_LABEL')).getCenter(new Vector3());
+  const camera=label.clone().add(new Vector3(0,3,6));
+  ray.set(camera,label.clone().sub(camera).normalize());
+  assert.ok(ray.intersectObject(get('STATION_'+i+'_NAME'),true).length,'Tray fascia must be clickable');
+}
+assert.ok(reels[0].getWorldPosition(new Vector3()).y>3,'Elevated identity roller');
+assert.ok(world.ramp[0][2]-world.ramp.at(-1)[2]>2,'Downhill road');
+console.log('Six routes, tray click targets, colors, redraw bag and elevation verified.');
+
+// Exercise the full physical click and redraw controller with a simulated renderer.
+await import('./verify_runtime.mjs');
