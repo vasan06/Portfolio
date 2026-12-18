@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { reelFinish } from './reel-math.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -80,8 +81,7 @@ function openInfo(index){selected=index;updateReadout();openWanted=1;focusWanted
 function spinOne(index,target=null,token=0){
  if(!loaded||spinState[index])return;
  const r=reels[index];if(!r)return;let next=target??((face[index]+1+Math.floor(Math.random()*3))%4);
- const start=r.rotation.x;const desired=-next*Math.PI/2;let delta=((start-desired)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);if(delta<.01)delta=0;
- const finish=start-delta-Math.PI*2*(2+index*.4|0);
+ const start=r.rotation.x;const finish=reelFinish(start,next,index);
  spinState[index]={elapsed:0,duration:1.35+index*.31,start,finish,next,token};
  openWanted=0;focusWanted=0;cameraMove=true;state.textContent='Reels spinning…';spinBtn.disabled=true;
 }
