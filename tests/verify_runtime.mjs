@@ -1,5 +1,6 @@
 import * as THREE from '../web-preview/node_modules/three/build/three.module.js';
 import fs from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
@@ -23,13 +24,13 @@ globalThis.ProgressEvent??=class ProgressEvent {};
 globalThis.innerWidth=1280;globalThis.innerHeight=800;globalThis.devicePixelRatio=1;
 const els=new Map();globalThis.document={querySelector(s){if(!els.has(s))els.set(s,new El());return els.get(s)},createElement(){return new El()}};
 let queue=[];globalThis.requestAnimationFrame=f=>queue.push(f);
-const win=new El();win.MODEL_B64=fs.readFileSync(path.join(root,'world-assembly/geometry/Engineering_World.glb')).toString('base64');win.MODULE=JSON.parse(fs.readFileSync(path.join(root,'world-assembly/world_module.json'),'utf8'));globalThis.window=win;win.open=()=>{};
+const win=new El();win.MODEL_B64=gunzipSync(fs.readFileSync(path.join(root,'world-assembly/geometry/Engineering_World.glb.gz'))).toString('base64');win.MODULE=JSON.parse(fs.readFileSync(path.join(root,'world-assembly/world_module.json'),'utf8'));globalThis.window=win;win.open=()=>{};
 let src=fs.readFileSync(path.join(root,'web-preview/src/world.js'),'utf8');
 src=src.replace("import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';","import {TestRenderer,TestControls as OrbitControls} from '../../tests/runtime-stubs.mjs';")
 .replace("new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})","new TestRenderer()")
 .replace("const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.06).texture;","")
 .replace("let realDt=clock.getDelta(),dt=Math.min(realDt,.06);","let realDt=1/30,dt=1/30;");
-src += "\nwindow._test={camera,controls,renderer,scene,centers,activate,hit,get ready(){return ready},get current(){return lastStation},get arrived(){return stationOpen},get open(){return displayWanted},get draw(){return draw},get cameraMode(){return cameraMode},get display(){return display},get packet(){return packet}};";
+src += "\nwindow._test={camera,controls,renderer,scene,centers,activate,hit,get ready(){return ready},get current(){return lastStation},get arrived(){return stationOpen},get open(){return displayWanted},get draw(){return draw},get cameraMode(){return cameraMode},get display(){return display},get packet(){return packet},get cloudCenters(){return cloudCenters},get cloudActive(){return cloudActive},get cloudRun(){return cloudRun},get cloudPacket(){return cloudPacket},get cloudPanel(){return cloudPanelIndex},get model(){return model}};";
 const generated=path.join(root,'web-preview/src/.runtime-test-generated.mjs');
 fs.writeFileSync(generated,src);
 try {await import(pathToFileURL(generated));} finally {fs.rmSync(generated,{force:true});}
@@ -56,4 +57,21 @@ for(let i=0;i<6;i++){
 // Redraw from the screen or the physical knob must lead to another destination.
 const old=t.current;t.activate('redraw');assert.notEqual(t.current,old);frame(250);assert.equal(t.arrived,t.current);
 t.renderer.domElement.fire('wheel',{deltaY:-400});frame(60);assert.equal(t.cameraMode,'tour');
-console.log(JSON.stringify({physicalClicks:details,redraw:true,wheelTravel:true},null,2));
+const cloudClicks=[];
+for(let i=0;i<5;i++){
+ const obj=t.model.getObjectByName('CLOUD_STAGE_'+i+'_NAME');assert.ok(obj);
+ const pos=new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
+ t.camera.position.copy(pos.clone().add(new THREE.Vector3(0,2.4,6)));t.controls.target.copy(pos);t.controls.update();t.scene.updateMatrixWorld(true);
+ const a=click(pos);assert.equal(a,'cloud:'+i,'Cloud stage is directly clickable');frame(55);
+ assert.equal(t.cloudPanel,i);assert.ok(t.display.visible);
+ cloudClicks.push({stage:i,click:a,visible:t.display.visible});
+}
+// Test the actual physical RUN PIPELINE control, not only the state machine.
+const send=t.model.getObjectByName('CLOUD_SEND_CONTROL');assert.ok(send);
+const sendPos=new THREE.Box3().setFromObject(send).getCenter(new THREE.Vector3());
+t.camera.position.copy(sendPos.clone().add(new THREE.Vector3(0,4,4.5)));t.controls.target.copy(sendPos);t.controls.update();t.scene.updateMatrixWorld(true);
+assert.equal(click(sendPos),'cloudsend');let visited=new Set();
+for(let j=0;j<300;j++){frame();visited.add(t.cloudActive);}
+assert.deepEqual([...visited],[0,1,2,3,4]);assert.equal(t.cloudRun,null);assert.equal(t.cloudPanel,4);assert.ok(t.display.visible);
+console.log(JSON.stringify({previousStations:details,redraw:true,wheelTravel:true,cloudClicks,visited:[...visited],finished:t.cloudPanel===4},null,2));
+
