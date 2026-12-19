@@ -2,7 +2,7 @@
 
 A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
-## Build 3 — approved cloud and code
+## Build 4 — approved robotic automation laboratory
 
 Portion 1 is raised on a carved sandstone arch. A descending road and continuous blue signal conduit connect it to the lower-level Portfolio Router. The transparent hopper, six branch tubes and physically labelled destinations form an interactive navigation mechanism.
 
@@ -22,9 +22,12 @@ Actual project and skill examples are displayed. Research, contact and certifica
 | 01 | Signal Origin / Identity roller | Approved |
 | 02 | Portfolio Router | Approved |
 | 03 | Cloud and code | Approved |
-| 04–07 | Future detailed exhibits | Pending layout and owner approval |
+| 04 | Robotic automation laboratory | Approved |
+| 05–07 | Future detailed exhibits | Pending layout and owner approval |
 
 The elevated third terrace demonstrates the SoftMania Zoom Live Sessions workflow: Next.js → API Gateway → AWS Lambda → Zoom API → DynamoDB. Tap the physical **RUN PIPELINE** switch to follow a simulated data packet, or tap a stage to inspect the contribution. The demo does not make real cloud requests. Scroll downward from the router to ascend the connecting road.
+
+The fourth terrace climbs behind the cloud exhibit. Tap **RUN TEST CELL** to animate the robotic arm as it transfers a sample to the circuit board, selects the status lamp, rotates the gears and transmits the result. Directly select the six mechanisms for in-world details. The reference is a simulation inspired by the Arduino/MQ-3 prototype, not a live sensor or a physical robot. The demo cycles readings 233, 323 and 476; green below 250, amber from 250 to 399, red from 400 (upper threshold illustrative).
 
 ## Master and runtime
 
@@ -56,4 +59,18 @@ Build or recover the approved standalone Portion 1 Blender master from repositor
 
 Build 3 adds the approved terrace to the prior master. For a reproducible source build, set `WORLD_SOURCE` and `WORLD_MANIFEST` to the Portion 1–2 master and its module JSON, and `WORLD_OUT` to a temporary output directory. Run `blender -b --python portions/03-cloud-code/extend_world.py`, then the shared exporter and `world-assembly/modeling/render_cloud.py`.
 
+For Build 4, set `WORLD_SOURCE` and `WORLD_MANIFEST` to the approved Portion 1–3 master and module JSON, and `WORLD_OUT` to a temporary output directory. Run `blender -b --python portions/04-robotic-crane/extend_world.py`, the shared exporter and `world-assembly/modeling/render_arm.py`. Recompress the GLB losslessly and update the checksum manifest.
+
 Every new build branch starts from the latest `main`. The owner reviews and merges; no automatic main-branch merge.
+
+## Release notes — Build 4 (0.4.0)
+
+- Added the full reference-inspired robotic assembly on a grounded higher terrace and ascending connector; retained all earlier approved exhibits.
+- Integrated articulated pick-and-place, sample hopper, indicators, gearbox and data transmission with in-world stage inspection.
+- Existing reel, sorter and cloud interactions retained; scroll, orbit and zoom remain menu-free.
+- Updated lossless canonical model archive, editable source, combined render and close render.
+- Added tests for six direct arm selections, complete pick-and-place, all three simulated readings, and user-controlled travel; updated asset/decompression and offline bundle checks.
+- Code review: fixed interrupted-arm reset, preserved camera control when scrolling during a run, and made engraved stage fascias selectable.
+- Known limitations: demo thresholds are illustrative, no real sensor/network integration, and target-device WebGL visual quality/FPS are unverified (see #3 and #6).
+
+Tracking: #9 (model), #10 (runtime), #11 (regression), #12 (release/review).

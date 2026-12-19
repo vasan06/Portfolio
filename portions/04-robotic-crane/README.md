@@ -1,5 +1,3 @@
-# Portion 04 — Robotic crane
+# Portion 4 — Robotic Automation Laboratory
 
-**Planned, not yet modelled.** Engineering experiment and articulated mechanism; physically supported.
-
-Connect to the approved preceding section; wait for owner approval before building. Store editable geometry, optimized asset, model source, render and interface manifest in this module.
+Approved upper test cell with articulated robotic arm, test circuit, transparent hopper, three status indicators, rotating gearbox and transmission cylinder. The animation demonstrates a simulated Arduino/MQ-3 test sequence; it is not a real hardware integration or a claim that a physical robotic arm was built. Production browser runtime and canonical master are shared with the preceding exhibits.
