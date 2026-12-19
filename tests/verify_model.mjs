@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {GLTFLoader} from '../web-preview/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import {Box3,Vector3,Raycaster,CatmullRomCurve3} from '../web-preview/node_modules/three/build/three.module.js';
 import {reelFinish} from '../web-preview/src/reel-math.js';
 
 globalThis.ProgressEvent ??= class ProgressEvent {};
-const path = new URL('../world-assembly/geometry/Engineering_World.glb', import.meta.url);
-const buffer = readFileSync(path);
+const path = new URL('../world-assembly/geometry/Engineering_World.glb.gz', import.meta.url);
+const buffer = gunzipSync(readFileSync(path));
 const model = await new GLTFLoader().parseAsync(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength),'');
 const reels = [1,2,3].map(i=>model.scene.getObjectByName('REEL_'+i));
 const hinge = model.scene.getObjectByName('READOUT_HINGE');

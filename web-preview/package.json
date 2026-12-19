@@ -1,6 +1,6 @@
 {
   "name": "engineering-world-preview",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,4 +14,3 @@
     "esbuild": "0.25.12"
   }
 }
-

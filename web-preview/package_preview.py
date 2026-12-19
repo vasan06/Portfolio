@@ -3,11 +3,12 @@ from pathlib import Path
 from PIL import Image
 import base64
 import io
+import gzip
 
 ROOT = Path(__file__).resolve().parent
 MODULE = ROOT.parent / 'world-assembly'
-MODEL = MODULE / 'geometry' / 'Engineering_World.glb'
-RENDER = MODULE / 'renders' / 'Engineering_World_Render.png'
+MODEL = MODULE / 'geometry' / 'Engineering_World.glb.gz'
+RENDER = MODULE / 'renders' / 'Portion_03_Cloud_Code_Render.png'
 MANIFEST = MODULE / 'world_module.json'
 DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
@@ -15,7 +16,7 @@ photo = io.BytesIO()
 with Image.open(RENDER) as source:
     source.convert('RGB').save(photo, 'JPEG', quality=95, optimize=True)
 values = {
-    '__MODEL__': base64.b64encode(MODEL.read_bytes()).decode(),
+    '__MODEL__': base64.b64encode(gzip.decompress(MODEL.read_bytes())).decode(),
     '__PHOTO__': base64.b64encode(photo.getvalue()).decode(),
     '__MANIFEST__': MANIFEST.read_text(encoding='utf-8'),
     '__BUNDLE__': (ROOT / 'bundle.js').read_text(encoding='utf-8'),

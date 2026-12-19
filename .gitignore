@@ -1,4 +1,5 @@
 node_modules/
+world-assembly/geometry/Engineering_World.glb
 web-preview/dist/
 web-preview/bundle.js
 *.blend1

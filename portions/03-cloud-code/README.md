@@ -1,5 +1,3 @@
-# Portion 03 — Cloud and code
+# Portion 3 — Cloud and code
 
-**Planned, not yet modelled.** Grounded cloud, function, database and data-pipeline exhibits.
-
-Connect to the approved preceding section; wait for owner approval before building. Store editable geometry, optimized asset, model source, render and interface manifest in this module.
+Approved elevated terrace documenting the Zoom Live Sessions feature at SoftMania. The physical run switch animates the five-stage pipeline in the browser; each stage is directly selectable. Architecture and interface are illustrative, not a live integration. Source: `extend_world.py`; shared canonical Blend, GLB, render and module manifest are in `world-assembly/`.

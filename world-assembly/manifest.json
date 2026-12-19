@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "world": "Engineering World",
   "units": "shared Blender model units",
   "sourceCoordinateSystem": "Z-up",
@@ -26,7 +26,10 @@
       "id": 3,
       "name": "Cloud and code",
       "path": "portions/03-cloud-code",
-      "status": "planned"
+      "status": "approved-module",
+      "collection": "03 \u00b7 Cloud and code",
+      "source": "portions/03-cloud-code/extend_world.py",
+      "interface": "world-assembly/world_module.json"
     },
     {
       "id": 4,
@@ -53,12 +56,14 @@
       "status": "planned"
     }
   ],
-  "integrationRule": "Preserve the elevated Portion 1 and smooth descending sandstone roadway with continuous signal conduit. Portion 2 uses a six-output navigation router with direct selection and redraw. Further elevation and exhibit layout remain pending owner approval.",
+  "integrationRule": "Preserve Portions 1\u20132, their descending road and six-output router. Ascend through the continuous sandstone road and signal conduit into the elevated Cloud and Code terrace. Further exhibit layout requires owner approval.",
   "master": {
     "blend": "world-assembly/geometry/Engineering_World.blend",
-    "geometry": "world-assembly/geometry/Engineering_World.glb",
+    "geometry": "world-assembly/geometry/Engineering_World.glb.gz",
     "render": "world-assembly/renders/Engineering_World_Render.png",
-    "interface": "world-assembly/world_module.json"
+    "interface": "world-assembly/world_module.json",
+    "cloudRender": "world-assembly/renders/Portion_03_Cloud_Code_Render.png",
+    "geometryEncoding": "gzip"
   },
   "navigation": {
     "colors": {

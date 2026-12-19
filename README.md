@@ -2,7 +2,7 @@
 
 A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
-## Build 2 — approved routing revision
+## Build 3 — approved cloud and code
 
 Portion 1 is raised on a carved sandstone arch. A descending road and continuous blue signal conduit connect it to the lower-level Portfolio Router. The transparent hopper, six branch tubes and physically labelled destinations form an interactive navigation mechanism.
 
@@ -21,12 +21,15 @@ Actual project and skill examples are displayed. Research, contact and certifica
 |---|---|---|
 | 01 | Signal Origin / Identity roller | Approved |
 | 02 | Portfolio Router | Approved |
-| 03–07 | Future detailed exhibits | Pending layout and owner approval |
+| 03 | Cloud and code | Approved |
+| 04–07 | Future detailed exhibits | Pending layout and owner approval |
+
+The elevated third terrace demonstrates the SoftMania Zoom Live Sessions workflow: Next.js → API Gateway → AWS Lambda → Zoom API → DynamoDB. Tap the physical **RUN PIPELINE** switch to follow a simulated data packet, or tap a stage to inspect the contribution. The demo does not make real cloud requests. Scroll downward from the router to ascend the connecting road.
 
 ## Master and runtime
 
 - `world-assembly/geometry/Engineering_World.blend` — editable combined master.
-- `world-assembly/geometry/Engineering_World.glb` — browser model.
+- `world-assembly/geometry/Engineering_World.glb.gz` — losslessly compressed browser model; packaging decompresses the original GLB bytes. To extract manually use `gzip -dc world-assembly/geometry/Engineering_World.glb.gz > Engineering_World.glb`.
 - `world-assembly/renders/Engineering_World_Render.png` — Cycles reference render.
 - `world-assembly/world_module.json` — elevation, route geometry and station data.
 - `portions/` — modelling sources; **do not change approved portions without preview and owner approval**.
@@ -49,6 +52,8 @@ The preview targets 30 FPS with material batching, adaptive resolution and a com
 
 ## Rebuilding the source
 
-Build or recover the approved standalone Portion 1 Blender master from repository history. Set `WORLD_SOURCE` to its absolute path and `WORLD_OUT` to a temporary output directory; run `blender -b --python portions/02-algorithm-lab/extend_world.py`. The source preserves the reel mechanism while constructing its elevated plinth, descending road and six-output router. Export the combined master with `WORLD_OUT` set and `blender -b --python world-assembly/modeling/export_world.py`. Use `world-assembly/modeling/render_world.py` to recreate the Cycles render. Copy verified outputs into the canonical asset paths and update their checksums.
+Build or recover the approved standalone Portion 1 Blender master from repository history. Set `WORLD_SOURCE` to its absolute path and `WORLD_OUT` to a temporary output directory; run `blender -b --python portions/02-algorithm-lab/extend_world.py`. The source preserves the reel mechanism while constructing its elevated plinth, descending road and six-output router. Export the combined master with `WORLD_OUT` set and `blender -b --python world-assembly/modeling/export_world.py`. Use `world-assembly/modeling/render_world.py` to recreate the Cycles render. Copy verified outputs into the canonical asset paths and update their checksums. Compress the exported model using `gzip -n -9 -c Engineering_World.glb > Engineering_World.glb.gz`; retain the decompressed SHA-256 in the asset manifest.
 
-The `build-2` branch remains the approved work-in-progress branch. The owner reviews and merges; no automatic main-branch merge.
+Build 3 adds the approved terrace to the prior master. For a reproducible source build, set `WORLD_SOURCE` and `WORLD_MANIFEST` to the Portion 1–2 master and its module JSON, and `WORLD_OUT` to a temporary output directory. Run `blender -b --python portions/03-cloud-code/extend_world.py`, then the shared exporter and `world-assembly/modeling/render_cloud.py`.
+
+Every new build branch starts from the latest `main`. The owner reviews and merges; no automatic main-branch merge.

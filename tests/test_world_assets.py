@@ -1,5 +1,6 @@
 """Offline checks of approved binary content and module interface."""
 import hashlib
+import gzip
 import json
 import struct
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / 'world-assembly'
-GLB = MODULE / 'geometry' / 'Engineering_World.glb'
+GLB = MODULE / 'geometry' / 'Engineering_World.glb.gz'
 
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8'))
@@ -30,12 +31,16 @@ class WorldAssetTests(unittest.TestCase):
         with (MODULE / 'renders' / 'Engineering_World_Render.png').open('rb') as f:
             self.assertEqual(f.read(8), b'\x89PNG\r\n\x1a\n')
             self.assertEqual(f.read(8), b'\x00\x00\x00\rIHDR')
-            self.assertEqual(struct.unpack('>II', f.read(8)), (1680, 1000))
+            self.assertEqual(struct.unpack('>II', f.read(8)), (1800, 1080))
 
     def test_glb_hierarchy_and_budget(self):
-        with GLB.open('rb') as f:
+        data=gzip.decompress(GLB.read_bytes())
+        expected=read_json(MODULE / 'asset-checksums.json')['uncompressedModel']
+        self.assertEqual(len(data),expected['size'])
+        self.assertEqual(hashlib.sha256(data).hexdigest(),expected['sha256'])
+        with gzip.open(GLB,'rb') as f:
             magic, version, total = struct.unpack('<4sII', f.read(12))
-            self.assertEqual((magic, version, total), (b'glTF', 2, GLB.stat().st_size))
+            self.assertEqual((magic, version, total), (b'glTF', 2, len(data)))
             length, chunk_type = struct.unpack('<II', f.read(8))
             self.assertEqual(chunk_type, 0x4E4F534A)
             gltf = json.loads(f.read(length))
@@ -49,8 +54,10 @@ class WorldAssetTests(unittest.TestCase):
             if 'indices' in p
         )
         self.assertGreater(triangles, 180000)
-        self.assertLess(triangles, 400000)
+        self.assertLess(triangles, 550000)
         for name in ['WORLD_RIBBON_01','GROUND_LEVEL_SANDSTONE','DRAW_CONTROL','REDRAW_CONTROL','DRAW_HOPPER'] + [f'ROUTE_{i}' for i in range(6)] + [f'STATION_{i}_BASE' for i in range(6)]:
+            self.assertIn(name,nodes)
+        for name in ['CLOUD_SEND_CONTROL'] + [f'CLOUD_STAGE_{i}_NAME' for i in range(5)] + [f'CLOUD_REQUEST_TUBE_{i}' for i in range(4)]:
             self.assertIn(name,nodes)
 
     def test_world_assembly_and_seam(self):
@@ -78,6 +85,16 @@ class WorldAssetTests(unittest.TestCase):
         self.assertEqual(combined['keys'],['TOOLS','SKILLS','PROJECTS','ACHIEVEMENTS','RESEARCH','CONTACT'])
         self.assertGreater(combined['ramp'][0][2]-combined['ramp'][-1][2],2)
         self.assertEqual(world['portions'][1]['status'],'approved-module')
+        self.assertEqual(world['portions'][2]['status'],'approved-module')
+        cloud=combined['cloud']
+        self.assertEqual(len(cloud['stages']),5)
+        self.assertEqual(len(cloud['segments']),4)
+        self.assertEqual(len(cloud['anchors']),5)
+        self.assertGreater(cloud['ramp'][-1][2]-cloud['ramp'][0][2],2)
+        self.assertEqual(combined['path'][-1],cloud['path'][-1])
+        for i,segment in enumerate(cloud['segments']):
+            for a,b in zip(segment[0],cloud['anchors'][i]): self.assertAlmostEqual(a,b,places=5)
+            for a,b in zip(segment[-1],cloud['anchors'][i+1]): self.assertAlmostEqual(a,b,places=5)
         self.assertEqual(len(module['reels']), 3)
         self.assertTrue(all(len(r['faces']) == 4 for r in module['reels']))
 
