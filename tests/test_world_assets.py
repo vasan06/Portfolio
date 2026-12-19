@@ -31,7 +31,7 @@ class WorldAssetTests(unittest.TestCase):
         with (MODULE / 'renders' / 'Engineering_World_Render.png').open('rb') as f:
             self.assertEqual(f.read(8), b'\x89PNG\r\n\x1a\n')
             self.assertEqual(f.read(8), b'\x00\x00\x00\rIHDR')
-            self.assertEqual(struct.unpack('>II', f.read(8)), (1800, 1080))
+            self.assertEqual(struct.unpack('>II', f.read(8)), (1920, 1200))
 
     def test_glb_hierarchy_and_budget(self):
         data=gzip.decompress(GLB.read_bytes())
@@ -54,7 +54,7 @@ class WorldAssetTests(unittest.TestCase):
             if 'indices' in p
         )
         self.assertGreater(triangles, 180000)
-        self.assertLess(triangles, 720000)
+        self.assertLess(triangles, 950000)
         for name in ['WORLD_RIBBON_01','GROUND_LEVEL_SANDSTONE','DRAW_CONTROL','REDRAW_CONTROL','DRAW_HOPPER'] + [f'ROUTE_{i}' for i in range(6)] + [f'STATION_{i}_BASE' for i in range(6)]:
             self.assertIn(name,nodes)
         for name in ['CLOUD_SEND_CONTROL'] + [f'CLOUD_STAGE_{i}_NAME' for i in range(5)] + [f'CLOUD_REQUEST_TUBE_{i}' for i in range(4)]:
@@ -79,37 +79,34 @@ class WorldAssetTests(unittest.TestCase):
         self.assertEqual(seam['pipe_radius'], 0.092)
         self.assertEqual(module['path'][-1], seam['pipe_center'])
         combined=read_json(ROOT/world['master']['interface'])
-        for a,b in zip(combined['path'],module['path']):
-            self.assertAlmostEqual(a[0],b[0],places=5)
-            self.assertAlmostEqual(a[1],b[1],places=5)
-            self.assertAlmostEqual(a[2],b[2]+combined['height'],places=5)
+        self.assertEqual(combined['path'][0],combined['path'][-1])
         self.assertEqual(len(combined['routes']),6)
+        self.assertEqual(len(combined['hub_routes']),6)
         self.assertEqual(len(combined['station_centers']),6)
         self.assertEqual(combined['keys'],['TOOLS','SKILLS','PROJECTS','ACHIEVEMENTS','RESEARCH','CONTACT'])
         self.assertGreater(combined['ramp'][0][2]-combined['ramp'][-1][2],2)
-        self.assertEqual(world['portions'][1]['status'],'approved-module')
-        self.assertEqual(world['portions'][2]['status'],'approved-module')
-        cloud=combined['cloud']
-        self.assertEqual(len(cloud['stages']),5)
-        self.assertEqual(len(cloud['segments']),4)
-        self.assertEqual(len(cloud['anchors']),5)
-        self.assertGreater(cloud['ramp'][-1][2]-cloud['ramp'][0][2],2)
-        arm=combined['arm']
-        self.assertEqual(world['portions'][3]['status'],'approved-module')
-        self.assertEqual(cloud['path'][-1],arm['path'][0])
-        self.assertEqual(combined['path'][-len(arm['path']):],arm['path'])
-        self.assertGreater(arm['ramp'][-1][2]-arm['ramp'][0][2],2)
-        self.assertEqual(len(arm['stages']),6)
-        self.assertEqual(len(arm['lamps']),3)
-        self.assertEqual(len(arm['gearCenters']),2)
-        self.assertGreater(arm['elevation'],cloud['elevation'])
+        for i,(route,destination) in enumerate(zip(combined['hub_routes'],combined['destinations'])):
+            self.assertEqual(route[-1],destination['socket'])
+            self.assertEqual(route[:len(combined['routes'][i])],combined['routes'][i])
+            self.assertGreater(len(route),len(combined['routes'][i]))
+            self.assertTrue(0 <= destination['progress'] <= 1)
+        self.assertEqual(len({tuple(d['socket']) for d in combined['destinations']}),6)
+        self.assertEqual(set(combined['finals']),{'heatmap','research','wireless','analytics','timeline','mobile','layers'})
+        self.assertEqual(len(combined['cloud']['stages']),5)
+        self.assertEqual(len(combined['cloud']['segments']),4)
+        self.assertEqual(len(combined['arm']['stages']),6)
+        self.assertEqual(len(combined['arm']['lamps']),3)
+        self.assertEqual(len(combined['arm']['gearCenters']),2)
+        self.assertGreater(combined['arm']['elevation'],combined['cloud']['elevation'])
         import math
+        arm=combined['arm']
         for point in [arm['pickup'],arm['place']]:
             distance=math.hypot(point[0]-arm['shoulder'][0],point[2]+arm['gripperDepth']-arm['shoulder'][2])
             self.assertLess(distance,sum(arm['lengths']))
-        for i,segment in enumerate(cloud['segments']):
-            for a,b in zip(segment[0],cloud['anchors'][i]): self.assertAlmostEqual(a,b,places=5)
-            for a,b in zip(segment[-1],cloud['anchors'][i+1]): self.assertAlmostEqual(a,b,places=5)
+        for i,segment in enumerate(combined['cloud']['segments']):
+            for a,b in zip(segment[0],combined['cloud']['anchors'][i]): self.assertAlmostEqual(a,b,places=5)
+            for a,b in zip(segment[-1],combined['cloud']['anchors'][i+1]): self.assertAlmostEqual(a,b,places=5)
+        self.assertTrue(all(p['status']=='approved-base' for p in world['portions'][4:]))
         self.assertEqual(len(module['reels']), 3)
         self.assertTrue(all(len(r['faces']) == 4 for r in module['reels']))
 

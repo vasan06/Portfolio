@@ -24,7 +24,7 @@ reels[0].rotation.x+=Math.PI/2;model.scene.updateMatrixWorld(true);
 const after=child.getWorldPosition(new Vector3());
 assert.ok(before.distanceTo(after)>0.1,'Rotating the reel moves its face artwork');
 assert.ok(reels.slice(1).every((r,i)=>r.position.distanceTo(others[i].pos)<1e-6&&Math.abs(r.rotation.x-others[i].rotation)<1e-6),'Other pivots remain stationary');
-assert.ok(hinge.position.x>=3.2,'Readout hinge remains on its reserved support');
+assert.ok(hinge.position.x<0,'Readout hinge relocated with identity terrace');
 
 for(let index=0;index<3;index++)for(let from=0;from<4;from++)for(let to=0;to<4;to++){
  const start=-from*Math.PI/2,desired=-to*Math.PI/2,finish=reelFinish(start,to,index);
@@ -41,7 +41,7 @@ const get=n=>{const o=model.scene.getObjectByName(n);assert.ok(o,'Missing '+n);r
 const v=([x,y,z])=>new Vector3(x,z,-y);
 get('DRAW_CONTROL');get('REDRAW_CONTROL');get('DRAW_HOPPER');get('DATA_PACKET');
 assert.equal(PORTFOLIO[2].title,'Projects');assert.equal(PORTFOLIO[3].title,'Certifications & achievements');
-assert.equal(COLORS.length,6);assert.equal(world.routes.length,6);
+assert.equal(COLORS.length,6);assert.equal(world.routes.length,6);assert.equal(world.hub_routes.length,6);
 const bag=makeDrawBag(()=>.317);
 for(let j=0;j<10;j++)assert.equal(new Set(Array.from({length:6},()=>bag.draw())).size,6);
 assert.equal(makeDrawBag(()=>.42).choose(2),2);
@@ -53,6 +53,10 @@ for(let i=0;i<6;i++){
   assert.ok(Math.abs(dest.x-cx)<.07,'Ball must land in the corresponding tray');
   assert.ok(dest.y>bbox.max.y+.09,'Ball must rest above tray floor');
   assert.ok(path.getLength()>1.5);
+  const routed=new CatmullRomCurve3(world.hub_routes[i].map(v),false,'centripetal');
+  const socket=v(world.destinations[i].socket);assert.ok(routed.getPointAt(1).distanceTo(socket)<1e-6);
+  assert.ok(routed.getLength()>path.getLength());
+  const dock=get('DEST_DOCK_RING_'+i);const center=new Box3().setFromObject(dock).getCenter(new Vector3());assert.ok(center.distanceTo(socket)<.05);
   const label=new Box3().setFromObject(get('STATION_'+i+'_LABEL')).getCenter(new Vector3());
   const camera=label.clone().add(new Vector3(0,3,6));
   ray.set(camera,label.clone().sub(camera).normalize());

@@ -1,5 +1,5 @@
 # Portion 07 — Mobile
 
-**Planned, not yet modelled.** Actual mobile project exhibit and supported phone mechanism.
+Mobile and architecture terrace: DayLoop and Zentail portfolio details with an illustrative phone interface and four-layer UI/logic/API/database stack.
 
-Connect to the approved preceding section; wait for owner approval before building. Store editable geometry, optimized asset, model source, render and interface manifest in this module.
+The editable geometry and procedural source are maintained in the combined world assembly.

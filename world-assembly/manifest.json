@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "world": "Engineering World",
   "units": "shared Blender model units",
   "sourceCoordinateSystem": "Z-up",
@@ -11,14 +11,14 @@
       "path": "portions/01-identity-roller",
       "status": "approved-module",
       "interface": "portions/01-identity-roller/world_module.json",
-      "collection": "01 \u00b7 Signal Origin"
+      "collection": "01 · Signal Origin"
     },
     {
       "id": 2,
       "name": "Portfolio routing laboratory",
       "path": "portions/02-algorithm-lab",
       "status": "approved-module",
-      "collection": "02 \u00b7 Portfolio routing laboratory",
+      "collection": "02 · Portfolio routing laboratory",
       "source": "portions/02-algorithm-lab/extend_world.py",
       "interface": "world-assembly/world_module.json"
     },
@@ -27,7 +27,7 @@
       "name": "Cloud and code",
       "path": "portions/03-cloud-code",
       "status": "approved-module",
-      "collection": "03 \u00b7 Cloud and code",
+      "collection": "03 · Cloud and code",
       "source": "portions/03-cloud-code/extend_world.py",
       "interface": "world-assembly/world_module.json"
     },
@@ -36,7 +36,7 @@
       "name": "Robotic automation laboratory",
       "path": "portions/04-robotic-crane",
       "status": "approved-module",
-      "collection": "04 \u00b7 Robotic automation laboratory",
+      "collection": "04 · Robotic automation laboratory",
       "source": "portions/04-robotic-crane/extend_world.py",
       "interface": "world-assembly/world_module.json"
     },
@@ -44,22 +44,31 @@
       "id": 5,
       "name": "Contributions and research",
       "path": "portions/05-contributions-research",
-      "status": "planned"
+      "status": "approved-base",
+      "collection": "05 · Contribution observatory",
+      "source": "world-assembly/modeling/extend_complete_world.py",
+      "interface": "world-assembly/world_module.json"
     },
     {
       "id": 6,
       "name": "Dashboard",
       "path": "portions/06-dashboard",
-      "status": "planned"
+      "status": "approved-base",
+      "collection": "06 · Analytics and media",
+      "source": "world-assembly/modeling/extend_complete_world.py",
+      "interface": "world-assembly/world_module.json"
     },
     {
       "id": 7,
       "name": "Mobile",
       "path": "portions/07-mobile",
-      "status": "planned"
+      "status": "approved-base",
+      "collection": "07 · Mobile and architecture",
+      "source": "world-assembly/modeling/extend_complete_world.py",
+      "interface": "world-assembly/world_module.json"
     }
   ],
-  "integrationRule": "Preserve the first three portions and their continuous signal path; ascend behind the Cloud and Code terrace through the supported sandstone switchback to the Robotic Automation Laboratory. Further exhibit layout requires owner approval.",
+  "integrationRule": "Retain mechanisms from Build 4, relocate rigid modules to reference arrangement; central sorter supplies six routes to destination docks. Supported loop connects identity, hub, cloud, arm, observatory, dashboard, mobile and returns to hub.",
   "master": {
     "blend": "world-assembly/geometry/Engineering_World.blend",
     "geometry": "world-assembly/geometry/Engineering_World.glb.gz",
@@ -78,6 +87,7 @@
       "purple": "Research & publications",
       "yellow": "Contact & profiles"
     },
-    "interaction": "Tap physical controls or stations; random draws use a non-repeating shuffled bag; redraw available in-world; scroll to travel, drag/orbit, Shift-scroll/pinch to zoom."
+    "interaction": "Tap physical hopper or tray to draw, follow the selected colored route to its destination, redraw, scroll to continue looping tour, drag/orbit and Shift-scroll/pinch to zoom.",
+    "previewMaxBytes": 30000000
   }
 }
