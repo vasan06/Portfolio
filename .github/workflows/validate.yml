@@ -28,7 +28,7 @@ jobs:
         run: |
           npm --prefix web-preview install --no-audit --no-fund
           python -m pip install -r web-preview/requirements.txt
-      - name: Verify reel pivots, sorter routes and clearances
+      - name: Verify reel pivots, routing, cloud and robotic test cell
         run: node tests/verify_model.mjs
       - name: Build offline browser preview
         run: npm --prefix web-preview run build

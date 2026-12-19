@@ -30,7 +30,7 @@ src=src.replace("import {OrbitControls} from 'three/examples/jsm/controls/OrbitC
 .replace("new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false})","new TestRenderer()")
 .replace("const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.06).texture;","")
 .replace("let realDt=clock.getDelta(),dt=Math.min(realDt,.06);","let realDt=1/30,dt=1/30;");
-src += "\nwindow._test={camera,controls,renderer,scene,centers,activate,hit,get ready(){return ready},get current(){return lastStation},get arrived(){return stationOpen},get open(){return displayWanted},get draw(){return draw},get cameraMode(){return cameraMode},get display(){return display},get packet(){return packet},get cloudCenters(){return cloudCenters},get cloudActive(){return cloudActive},get cloudRun(){return cloudRun},get cloudPacket(){return cloudPacket},get cloudPanel(){return cloudPanelIndex},get model(){return model}};";
+src += "\nwindow._test={camera,controls,renderer,scene,centers,activate,hit,get ready(){return ready},get current(){return lastStation},get arrived(){return stationOpen},get open(){return displayWanted},get draw(){return draw},get cameraMode(){return cameraMode},get display(){return display},get packet(){return packet},get cloudCenters(){return cloudCenters},get cloudActive(){return cloudActive},get cloudRun(){return cloudRun},get cloudPacket(){return cloudPacket},get cloudPanel(){return cloudPanelIndex},get model(){return model},get arm(){return arm},get armPanel(){return armPanel},get armRun(){return armRun},get armReading(){return armReading}};";
 const generated=path.join(root,'web-preview/src/.runtime-test-generated.mjs');
 fs.writeFileSync(generated,src);
 try {await import(pathToFileURL(generated));} finally {fs.rmSync(generated,{force:true});}
@@ -75,3 +75,33 @@ for(let j=0;j<300;j++){frame();visited.add(t.cloudActive);}
 assert.deepEqual([...visited],[0,1,2,3,4]);assert.equal(t.cloudRun,null);assert.equal(t.cloudPanel,4);assert.ok(t.display.visible);
 console.log(JSON.stringify({previousStations:details,redraw:true,wheelTravel:true,cloudClicks,visited:[...visited],finished:t.cloudPanel===4},null,2));
 
+
+const armObjects=['ARM_STAGE_0_motor_base','ARM_STAGE_1_printed_circuit_board','ARM_STAGE_2_glass_hopper','ARM_LAMP_1','ARM_STAGE_4_glass_housing','ARM_STAGE_5_transmission_glass_cell'];
+let armClicks=[];
+for(let i=0;i<armObjects.length;i++){
+ t.renderer.domElement.fire('wheel',{deltaY:1});frame(80);
+ const obj=t.model.getObjectByName(armObjects[i]);assert.ok(obj,armObjects[i]);
+ const p=new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
+ t.camera.position.copy(p.clone().add(new THREE.Vector3(0,3.2,5)));t.controls.target.copy(p);t.controls.update();t.scene.updateMatrixWorld(true);
+ const a=click(p);assert.equal(a,'arm:'+i,'Physical arm stage click '+i);frame(55);assert.equal(t.armPanel,i);assert.ok(t.display.visible);armClicks.push(a);
+}
+t.renderer.domElement.fire('wheel',{deltaY:1});frame(80);
+const runControl=t.model.getObjectByName('ARM_RUN_CONTROL');
+const p=new THREE.Box3().setFromObject(runControl).getCenter(new THREE.Vector3());t.camera.position.copy(p.clone().add(new THREE.Vector3(0,4.3,4.3)));t.controls.target.copy(p);t.controls.update();t.scene.updateMatrixWorld(true);
+assert.equal(click(p),'armrun','Run switch click');const arm=t.arm;const payloadInitial=arm.payload.position.clone();let phase=new Set();let maxLift=0;let minLift=100;
+for(let j=0;j<345;j++){frame();if(t.armRun)phase.add(t.armRun.phase);maxLift=Math.max(maxLift,arm.payload.position.y);minLift=Math.min(minLift,arm.payload.position.y);}
+assert.deepEqual([...phase],[0,1,2]);assert.equal(t.armPanel,5);assert.equal(t.armReading,233);assert.equal(arm.result,0);assert.ok(arm.payload.position.distanceTo(payloadInitial)>1.0);assert.ok(maxLift-minLift>.7);
+console.log(JSON.stringify({armClicks,phases:[...phase],result:t.armReading,payload:arm.payload.position.toArray(),lift:maxLift-minLift,completed:true}));
+
+// Exercise the second and third samples directly against the actual loaded movable parts.
+const {startArmRun,advanceArm}=await import('../web-preview/src/arm-motion.js');
+for(const [index,reading,expected] of [[1,323,1],[2,476,2]]){
+ let cycle=startArmRun(arm,index);
+ for(let j=0;j<345;j++){advanceArm(arm,cycle,1/30);if(cycle.done)break;}
+ assert.ok(cycle.done);assert.equal(cycle.reading,reading);assert.equal(arm.result,expected);
+}
+console.log('All three demo threshold bands passed.');
+// Scroll during a running sequence must not force the camera to snap back on completion.
+t.activate('armrun');frame(30);t.renderer.domElement.fire('wheel',{deltaY:-150});frame(340);
+assert.equal(t.cameraMode,'tour');assert.equal(t.armRun,null);
+console.log('Manual travel retains control while test completes.');
