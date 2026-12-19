@@ -2,7 +2,7 @@
 
 A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
-## Build 4 — approved robotic automation laboratory
+## Build 5 — complete connected engineering world
 
 Portion 1 is raised on a carved sandstone arch. A descending road and continuous blue signal conduit connect it to the lower-level Portfolio Router. The transparent hopper, six branch tubes and physically labelled destinations form an interactive navigation mechanism.
 
@@ -13,7 +13,7 @@ Portion 1 is raised on a carved sandstone arch. A descending road and continuous
 - Purple — Research & publications
 - Yellow — Contact & profiles
 
-Tap the physical hopper or **TAP TO DRAW** switch to release a ball. The non-repeating draw bag selects a destination; the camera follows that ball, and a physical display rises at its tray. Tap any selected tray to visit it directly. Redraw via the physical switch, station knob, or display. Drag to orbit/tilt; scroll to travel between levels; Shift-scroll or pinch to zoom. On touch, vertical swipe travels and horizontal drag rotates. All external menus, progress bars and headers are removed.
+Tap the physical hopper or **TAP TO DRAW** switch to release a ball. The non-repeating draw bag selects a destination; the camera follows that ball, and a physical display rises at the selected exhibit destination. Tap any selected tray to visit it directly. Redraw via the physical switch, station knob, or display. Drag to orbit/tilt; scroll to travel between levels; Shift-scroll or pinch to zoom. On touch, vertical swipe travels and horizontal drag rotates. All external menus, progress bars and headers are removed.
 
 Actual project and skill examples are displayed. Research, contact and certification details that have not been confirmed are explicitly marked as pending; no invented credentials are claimed.
 
@@ -23,7 +23,9 @@ Actual project and skill examples are displayed. Research, contact and certifica
 | 02 | Portfolio Router | Approved |
 | 03 | Cloud and code | Approved |
 | 04 | Robotic automation laboratory | Approved |
-| 05–07 | Future detailed exhibits | Pending layout and owner approval |
+| 05 | Contribution observatory and research | Base implemented |
+| 06 | Dashboard and media | Base implemented |
+| 07 | Mobile and architecture | Base implemented |
 
 The elevated third terrace demonstrates the SoftMania Zoom Live Sessions workflow: Next.js → API Gateway → AWS Lambda → Zoom API → DynamoDB. Tap the physical **RUN PIPELINE** switch to follow a simulated data packet, or tap a stage to inspect the contribution. The demo does not make real cloud requests. Scroll downward from the router to ascend the connecting road.
 
@@ -32,7 +34,7 @@ The fourth terrace climbs behind the cloud exhibit. Tap **RUN TEST CELL** to ani
 ## Master and runtime
 
 - `world-assembly/geometry/Engineering_World.blend` — editable combined master.
-- `world-assembly/geometry/Engineering_World.glb.gz` — losslessly compressed browser model; packaging decompresses the original GLB bytes. To extract manually use `gzip -dc world-assembly/geometry/Engineering_World.glb.gz > Engineering_World.glb`.
+- `world-assembly/geometry/Engineering_World.glb.gz` — losslessly compressed browser model; the HTML embeds the gzip bytes and the browser decompresses the original GLB locally. To extract manually use `gzip -dc world-assembly/geometry/Engineering_World.glb.gz > Engineering_World.glb`.
 - `world-assembly/renders/Engineering_World_Render.png` — Cycles reference render.
 - `world-assembly/world_module.json` — elevation, route geometry and station data.
 - `portions/` — modelling sources; **do not change approved portions without preview and owner approval**.
@@ -47,7 +49,6 @@ python -m pip install -r web-preview/requirements.txt
 npm --prefix web-preview run build
 python -m unittest discover -s tests -p 'test_*.py' -v
 node tests/verify_model.mjs
-node tests/verify_runtime.mjs
 python tests/verify_preview.py
 ```
 
@@ -60,6 +61,17 @@ Build or recover the approved standalone Portion 1 Blender master from repositor
 Build 3 adds the approved terrace to the prior master. For a reproducible source build, set `WORLD_SOURCE` and `WORLD_MANIFEST` to the Portion 1–2 master and its module JSON, and `WORLD_OUT` to a temporary output directory. Run `blender -b --python portions/03-cloud-code/extend_world.py`, then the shared exporter and `world-assembly/modeling/render_cloud.py`.
 
 For Build 4, set `WORLD_SOURCE` and `WORLD_MANIFEST` to the approved Portion 1–3 master and module JSON, and `WORLD_OUT` to a temporary output directory. Run `blender -b --python portions/04-robotic-crane/extend_world.py`, the shared exporter and `world-assembly/modeling/render_arm.py`. Recompress the GLB losslessly and update the checksum manifest.
+
+For Build 5, recover the exact Build 4 master and interface from the merged commit ac89bf8c. Set WORLD_SOURCE and WORLD_SOURCE_MANIFEST to those absolute file paths and WORLD_OUT to a separate writable output directory. Run:
+
+```sh
+blender -b --python world-assembly/modeling/extend_complete_world.py
+blender -b --python world-assembly/modeling/export_world.py
+blender -b --python world-assembly/modeling/render_world.py
+gzip -n -9 -c "$WORLD_OUT/Engineering_World.glb" > "$WORLD_OUT/Engineering_World.glb.gz"
+```
+
+Copy the verified artifacts to the canonical paths (the render script accepts WORLD_RENDER for output); update SHA-256 and Git blob checksums. The Blender source may use the default font when the optional Inter font is not installed.
 
 Every new build branch starts from the latest `main`. The owner reviews and merges; no automatic main-branch merge.
 
@@ -74,3 +86,14 @@ Every new build branch starts from the latest `main`. The owner reviews and merg
 - Known limitations: demo thresholds are illustrative, no real sensor/network integration, and target-device WebGL visual quality/FPS are unverified (see #3 and #6).
 
 Tracking: #9 (model), #10 (runtime), #11 (regression), #12 (release/review).
+
+## Release notes — Build 5 (0.5.0)
+
+- Seven connected venues with relocated identity, central router, cloud and arm; contribution/research, dashboard/media and mobile/architecture exhibits.
+- Six colored routes terminate at distinct physical docks; scrolling resumes a repeating tour from each destination. R redraws, physical controls remain selectable, drag and Shift-scroll/pinch support inspection.
+- Owner-supplied contribution milestone: 1,100. Calendar, charts, timeline and phone UI are illustrative, not live telemetry. Publications, certificates and contact details await confirmation.
+- Lossless gzip decode in-browser, no CDN; generated preview is below 30 MB, exact decoded SHA-256 checked.
+- Automated regression checks include 48 reel detents, six arrival routes, five cloud stages, six arm stages, all three simulated readings, seven final interaction targets, looping travel, and manual travel while automation finishes.
+- Known limitations: actual WebGL FPS/visual quality still needs device QA (#3, #6); detailed landscape, photographs, actual project screenshots and more realistic route/conduit joins remain refinement items.
+
+Tracking: #15 (hub and world), #14 (final exhibits), #17 (compact preview), #16 (regression/review).
