@@ -8,7 +8,7 @@ import gzip
 ROOT = Path(__file__).resolve().parent
 MODULE = ROOT.parent / 'world-assembly'
 MODEL = MODULE / 'geometry' / 'Engineering_World.glb.gz'
-RENDER = MODULE / 'renders' / 'Portion_03_Cloud_Code_Render.png'
+RENDER = MODULE / 'renders' / 'Portion_04_Robotic_Arm_Render.png'
 MANIFEST = MODULE / 'world_module.json'
 DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
