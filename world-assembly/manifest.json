@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "world": "Engineering World",
   "units": "shared Blender model units",
   "sourceCoordinateSystem": "Z-up",
@@ -33,9 +33,12 @@
     },
     {
       "id": 4,
-      "name": "Robotic crane",
+      "name": "Robotic automation laboratory",
       "path": "portions/04-robotic-crane",
-      "status": "planned"
+      "status": "approved-module",
+      "collection": "04 \u00b7 Robotic automation laboratory",
+      "source": "portions/04-robotic-crane/extend_world.py",
+      "interface": "world-assembly/world_module.json"
     },
     {
       "id": 5,
@@ -56,14 +59,15 @@
       "status": "planned"
     }
   ],
-  "integrationRule": "Preserve Portions 1\u20132, their descending road and six-output router. Ascend through the continuous sandstone road and signal conduit into the elevated Cloud and Code terrace. Further exhibit layout requires owner approval.",
+  "integrationRule": "Preserve the first three portions and their continuous signal path; ascend behind the Cloud and Code terrace through the supported sandstone switchback to the Robotic Automation Laboratory. Further exhibit layout requires owner approval.",
   "master": {
     "blend": "world-assembly/geometry/Engineering_World.blend",
     "geometry": "world-assembly/geometry/Engineering_World.glb.gz",
     "render": "world-assembly/renders/Engineering_World_Render.png",
     "interface": "world-assembly/world_module.json",
     "cloudRender": "world-assembly/renders/Portion_03_Cloud_Code_Render.png",
-    "geometryEncoding": "gzip"
+    "geometryEncoding": "gzip",
+    "armRender": "world-assembly/renders/Portion_04_Robotic_Arm_Render.png"
   },
   "navigation": {
     "colors": {

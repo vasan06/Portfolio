@@ -3,33 +3,39 @@
   "assets": [
     {
       "path": "world-assembly/geometry/Engineering_World.blend",
-      "size": 2654011,
-      "sha256": "299a0c1cd2b4d5615608fa0b276bc6ddfd430c39014de238efa85c0d6134ca11",
-      "gitBlobSha": "39dc23ef81ba7fa97d60acc9d55bd53199a163e6"
+      "size": 3025492,
+      "sha256": "6e20a46fc4a26330940ab3d0078f6431c01401b31928982db596ff45db6377d9",
+      "gitBlobSha": "faa2e2538aa0d43dabaa2ed3bd55d5d5ab33a7aa"
     },
     {
       "path": "world-assembly/geometry/Engineering_World.glb.gz",
-      "size": 3947609,
-      "sha256": "dd20e0ba25231f6fbb2aa6a39bf44e5598e64c764ee1d3076868d4a1c493c4e4",
-      "gitBlobSha": "d21041990f1e5c7c49b145b806eb54b05881f14e"
+      "size": 5200553,
+      "sha256": "ebc94973c977b8617714995dccd51f61061b495c6d3f6474f93f2750bfd1cd3f",
+      "gitBlobSha": "5e672a81fcdd895f14baa39b273beb9ad2fa3f6d"
     },
     {
       "path": "world-assembly/renders/Engineering_World_Render.png",
-      "size": 3266006,
-      "sha256": "53b347c280f48a846abe730250b660a63f6e2024b366985aaf5c71d9d31d4e83",
-      "gitBlobSha": "129a5d6df841fef677d5c977e6cd590e86bce590"
+      "size": 3538971,
+      "sha256": "4527bfb21613adebe65395e86f25434638c98e1ef8d371531bcb50731a197647",
+      "gitBlobSha": "d8d97a7c9af57527981bae2f904d78d91c88a316"
     },
     {
       "path": "world-assembly/renders/Portion_03_Cloud_Code_Render.png",
       "size": 3109387,
       "sha256": "05166a64d21c23df6d517b4356c734f936dff6e595f3aece7c286a8c8884ba60",
       "gitBlobSha": "746bd15f64c6c2c533035a2ac6c9edd706276211"
+    },
+    {
+      "path": "world-assembly/renders/Portion_04_Robotic_Arm_Render.png",
+      "size": 3320672,
+      "sha256": "1a505a03085fefccf9fa7ad4e53e7f358b4b7e666b186425c21565cba85f5e52",
+      "gitBlobSha": "afec12b7ea741366a29e11c0ee82e213152b6c0e"
     }
   ],
   "uncompressedModel": {
     "path": "world-assembly/geometry/Engineering_World.glb",
-    "size": 14170508,
-    "sha256": "8ce062da5c0ad4cd6a4652f0a424049fc032f688a55c5d52675079c700093114",
-    "gitBlobSha": "195c4fd534c873d0dac4ec81256a7ab512d922d0"
+    "size": 19325016,
+    "sha256": "bf0b4af3cdd8e70dc98aa4f256312a1ba7b8edacb32a27cc92cc0b4b38822350",
+    "gitBlobSha": "2260e41a899e1af196134f4142a1ccab68971d4e"
   }
 }

@@ -15,7 +15,7 @@ assert hashlib.sha256(model).digest() == hashlib.sha256(gzip.decompress(original
 for placeholder in ['__MODEL__','__MANIFEST__','__PHOTO__','__BUNDLE__']:
     assert placeholder not in html, f'Missing template value {placeholder}'
 assert all(tag not in html for tag in ['<button', '<input', '<header', '<footer'])
-assert 'REDRAW' in html and 'HOPPER' in html and 'cloudsend' in html
+assert 'REDRAW' in html and 'HOPPER' in html and 'cloudsend' in html and 'armrun' in html
 assert 'Engineering World' in html
 print('Offline HTML contains the canonical model and menu-free physical controls.')
 

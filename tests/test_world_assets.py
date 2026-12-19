@@ -54,11 +54,14 @@ class WorldAssetTests(unittest.TestCase):
             if 'indices' in p
         )
         self.assertGreater(triangles, 180000)
-        self.assertLess(triangles, 550000)
+        self.assertLess(triangles, 720000)
         for name in ['WORLD_RIBBON_01','GROUND_LEVEL_SANDSTONE','DRAW_CONTROL','REDRAW_CONTROL','DRAW_HOPPER'] + [f'ROUTE_{i}' for i in range(6)] + [f'STATION_{i}_BASE' for i in range(6)]:
             self.assertIn(name,nodes)
         for name in ['CLOUD_SEND_CONTROL'] + [f'CLOUD_STAGE_{i}_NAME' for i in range(5)] + [f'CLOUD_REQUEST_TUBE_{i}' for i in range(4)]:
             self.assertIn(name,nodes)
+        for name in ['ARM_RUN_CONTROL','ARM_PAYLOAD','ARM_TERRACE sandstone','ARM_UPPER_joint shell','ARM_FORE_joint shell','ARM_WRIST_tool block'] + [f'ARM_LAMP_{i}' for i in range(3)]:
+            if name=='ARM_TERRACE sandstone': self.assertIn('ARM TERRACE sandstone',nodes)
+            else: self.assertIn(name,nodes)
 
     def test_world_assembly_and_seam(self):
         world = read_json(ROOT / 'world-assembly' / 'manifest.json')
@@ -91,7 +94,19 @@ class WorldAssetTests(unittest.TestCase):
         self.assertEqual(len(cloud['segments']),4)
         self.assertEqual(len(cloud['anchors']),5)
         self.assertGreater(cloud['ramp'][-1][2]-cloud['ramp'][0][2],2)
-        self.assertEqual(combined['path'][-1],cloud['path'][-1])
+        arm=combined['arm']
+        self.assertEqual(world['portions'][3]['status'],'approved-module')
+        self.assertEqual(cloud['path'][-1],arm['path'][0])
+        self.assertEqual(combined['path'][-len(arm['path']):],arm['path'])
+        self.assertGreater(arm['ramp'][-1][2]-arm['ramp'][0][2],2)
+        self.assertEqual(len(arm['stages']),6)
+        self.assertEqual(len(arm['lamps']),3)
+        self.assertEqual(len(arm['gearCenters']),2)
+        self.assertGreater(arm['elevation'],cloud['elevation'])
+        import math
+        for point in [arm['pickup'],arm['place']]:
+            distance=math.hypot(point[0]-arm['shoulder'][0],point[2]+arm['gripperDepth']-arm['shoulder'][2])
+            self.assertLess(distance,sum(arm['lengths']))
         for i,segment in enumerate(cloud['segments']):
             for a,b in zip(segment[0],cloud['anchors'][i]): self.assertAlmostEqual(a,b,places=5)
             for a,b in zip(segment[-1],cloud['anchors'][i+1]): self.assertAlmostEqual(a,b,places=5)
