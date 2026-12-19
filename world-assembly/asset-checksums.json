@@ -3,21 +3,21 @@
   "assets": [
     {
       "path": "world-assembly/geometry/Engineering_World.blend",
-      "size": 3025492,
-      "sha256": "6e20a46fc4a26330940ab3d0078f6431c01401b31928982db596ff45db6377d9",
-      "gitBlobSha": "faa2e2538aa0d43dabaa2ed3bd55d5d5ab33a7aa"
+      "size": 3667584,
+      "sha256": "4247b33346057e952132eb1b846028a524080bb5ba3add4d3bccefd6141b2a2d",
+      "gitBlobSha": "2c0f00fbc16d5b2bd6ea32d47ff3ff064894a703"
     },
     {
       "path": "world-assembly/geometry/Engineering_World.glb.gz",
-      "size": 5200553,
-      "sha256": "ebc94973c977b8617714995dccd51f61061b495c6d3f6474f93f2750bfd1cd3f",
-      "gitBlobSha": "5e672a81fcdd895f14baa39b273beb9ad2fa3f6d"
+      "size": 6887216,
+      "sha256": "f75c4f5f8addf323a43d12ebf41e2e7447c092de592a91738ddb89e8f154f5d1",
+      "gitBlobSha": "57fb284f4cc7c91217465b67423710b3ff7fe6f2"
     },
     {
       "path": "world-assembly/renders/Engineering_World_Render.png",
-      "size": 3538971,
-      "sha256": "4527bfb21613adebe65395e86f25434638c98e1ef8d371531bcb50731a197647",
-      "gitBlobSha": "d8d97a7c9af57527981bae2f904d78d91c88a316"
+      "size": 4168818,
+      "sha256": "060d840b9b05d0dd79286ab2608c771412d99e22f324aad96d65416f50ff8905",
+      "gitBlobSha": "7a77645b0a2e7c2e18ebc45c19ac33199f555465"
     },
     {
       "path": "world-assembly/renders/Portion_03_Cloud_Code_Render.png",
@@ -34,8 +34,8 @@
   ],
   "uncompressedModel": {
     "path": "world-assembly/geometry/Engineering_World.glb",
-    "size": 19325016,
-    "sha256": "bf0b4af3cdd8e70dc98aa4f256312a1ba7b8edacb32a27cc92cc0b4b38822350",
-    "gitBlobSha": "2260e41a899e1af196134f4142a1ccab68971d4e"
+    "size": 26468672,
+    "sha256": "394522d4ed2d811b149f2dc431cae8d4e52b3fc810603b26ea958d258b4aa811",
+    "gitBlobSha": "925ff24078407a99a39e794769f04d34a23ecb44"
   }
 }
