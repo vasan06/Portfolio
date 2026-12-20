@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "world": "Engineering World",
   "units": "shared Blender model units",
   "sourceCoordinateSystem": "Z-up",
@@ -89,5 +89,15 @@
     },
     "interaction": "Tap physical hopper or tray to draw, follow the selected colored route to its destination, redraw, scroll to continue looping tour, drag/orbit and Shift-scroll/pinch to zoom.",
     "previewMaxBytes": 30000000
+  },
+  "currentBuild": {
+    "version": "0.6.0",
+    "revision": "world-assembly/revision",
+    "assetChecksums": "world-assembly/revision/asset-checksums.json",
+    "layout": "world-assembly/revision/layout.json",
+    "previewSource": "web-preview/revision",
+    "buildCommand": "npm --prefix web-preview run build",
+    "baselineMaster": "master",
+    "status": "visual revision; target-device performance and remaining polish pending"
   }
 }
