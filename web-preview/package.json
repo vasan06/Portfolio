@@ -1,16 +1,19 @@
 {
   "name": "engineering-world-preview",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "bundle": "esbuild src/world.js --bundle --minify --format=iife --outfile=bundle.js",
-    "build": "npm run bundle && python package_preview.py"
+    "build": "python revision/package_preview.py",
+    "build:legacy": "npm run bundle && python package_preview.py",
+    "test:revision": "node ../tests/verify_revision_runtime.cjs"
   },
   "dependencies": {
     "three": "0.180.0"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "@napi-rs/canvas": "0.1.100"
   }
 }
