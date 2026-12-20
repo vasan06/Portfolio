@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Keerthivasan R — Software Systems student and developer. An interactive engineering world.">
+<title>Keerthivasan R — Engineering World</title>
+<style>
+:root{color-scheme:light;--ink:#203440;--paper:#e8dfcf;--accent:#087b9b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+body{overflow:hidden;overscroll-behavior:none}#stage{position:fixed;inset:0;touch-action:none;background:var(--paper)}
+canvas{display:block;width:100%;height:100%;outline:none;cursor:grab}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#status{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;color:#243a42;padding:24px;font-size:15px;letter-spacing:.015em}#status:empty{display:none}#status span{padding:13px 18px;background:#fffcf5e8;border-radius:8px}
+#fallback[hidden]{display:none}#fallback{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;background:#f5f0e7}
+#access{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:5;pointer-events:none;white-space:nowrap}
+#access button{pointer-events:auto;appearance:none;border:1px solid #445b5f36;border-radius:6px;background:#fffdf3e0;color:#233c47;padding:7px 10px;cursor:pointer;font:600 11px/1.2 system-ui;letter-spacing:.045em;box-shadow:0 1px 4px #213c3b15}
+#access button:hover,#access button:focus-visible{background:#ffffff;outline:2px solid var(--accent);outline-offset:2px}#access .hint{font:600 10px/1.2 system-ui;color:#30464b;letter-spacing:.04em;background:#fffcf3ce;padding:6px 8px;border-radius:4px;display:none}
+#access:hover .hint,#access:focus-within .hint{display:block}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#text-view{display:none;position:fixed;inset:0;background:#f7f4ed;overflow:auto;z-index:10;padding:clamp(22px,5vw,70px);overscroll-behavior:contain}
+body[data-view="resume"] #text-view{display:block}body[data-view="resume"] #access{display:none}body[data-view="resume"] #stage{visibility:hidden}
+#connect{border:1px solid #928c7c;border-radius:8px;background:#f8f5ee;color:#203440;max-width:min(500px,calc(100vw - 32px));width:100%;padding:24px;max-height:86vh;overflow:auto}#connect::backdrop{background:#182d32a0}#connect label{display:block;font-weight:600;margin-top:12px}#connect input,#connect textarea{width:100%;border:1px solid #a3ada3;border-radius:5px;background:#fffdf6;padding:10px;font:inherit}#connect textarea{min-height:90px;resize:vertical}#connect button{min-height:44px;padding:8px 13px;border-radius:6px;border:1px solid #73827e;background:#e6eeea;color:#203440;font:inherit;cursor:pointer}#connect button[type="submit"]{background:#174755;color:white}#connect .actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}#text-view article{max-width:800px;margin:auto;font-size:16px;line-height:1.65}
+#text-view h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;line-height:1.05;margin:30px 0 5px}
+#text-view h2{margin:38px 0 10px;font-size:22px;letter-spacing:-.02em;border-top:1px solid #d9d2c3;padding-top:18px}
+#text-view li{margin:6px 0}#text-view a{color:#00667f;text-underline-offset:3px}
+#text-view button{font:inherit;padding:8px 12px;border:1px solid #7d928d;border-radius:5px;background:transparent;color:#203440;cursor:pointer}
+#text-view button:focus-visible,#text-view a:focus-visible{outline:3px solid #087b9b;outline-offset:3px}
+#text-view .subtle{color:#586760}
+@media(max-width:600px){#access .hint{display:block!important;font-size:10px}#access button{font-size:11px;padding:10px;min-height:44px}#text-view article{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><main id="stage" aria-label="Interactive three-dimensional engineering portfolio"></main>
+<div id="status" role="status" aria-live="polite"><span>Preparing the engineering world…</span></div>
+<div id="fallback" hidden><div><h1>3D view unavailable</h1><p>This browser could not initialize the interactive world. You can still read the portfolio.</p><button id="fallback-resume">Read résumé</button></div></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div id="access"><button id="resume-toggle" type="button" aria-label="Open accessible text résumé">Résumé</button><span class="hint" id="nav-hint">Scroll · drag · Tab</span></div>
+<section id="text-view" aria-label="Accessible portfolio résumé" tabindex="-1">
+<article>
+<button id="resume-back" type="button">Return to 3D world</button>
+<h1>Keerthivasan R</h1><p class="subtle">M.Sc. Software Systems (Integrated) · Developer</p>
+<p>I build software when I find something missing, want to improve an existing workflow, or want to explore how systems work.</p>
+<h2>Education</h2><p><strong>PSG College of Arts &amp; Science</strong><br>M.Sc. Software Systems (Integrated), 2023–2028. CGPA: 8.4+ (provisional).</p>
+<h2>Experience</h2><p><strong>Associate Software Engineer Intern · SoftMania Technologies</strong><br>June–September 2026</p><ul><li>Developed the live-session workflow and connected the application to cloud services.</li><li>Worked on administrative verification, eligibility validation, retry logic, dynamic scheduling and UI improvements.</li></ul>
+<h2>Skills</h2><p>Python, JavaScript, C, SQL, React, Flask, PostgreSQL, AWS, APIs, Git, Linux, machine learning, automation and system design.</p>
+<h2>Projects</h2>
+<ul>
+<li><strong>DayLoop</strong> — personal productivity system with task, habit, note and finance workflows.</li>
+<li><a href="https://github.com/vasan06/Modelora" target="_blank" rel="noopener noreferrer"><strong>Modelora</strong></a> — interactive ML studio for dataset preparation, training and evaluation. Python, Flask, MongoDB, scikit-learn.</li>
+<li><a href="https://github.com/vasan06/Intelligent-Log-Forensics" target="_blank" rel="noopener noreferrer"><strong>Intelligent Log Forensics</strong></a> — academic project; ML-assisted log investigation and reporting.</li>
+<li><strong>Browser Blocker</strong> — academic project.</li>
+<li><a href="https://github.com/vasan06/Shared-ai" target="_blank" rel="noopener noreferrer"><strong>Shared-AI</strong></a> — personal AI workspace with provider routing, project memory and streaming.</li>
+<li><a href="https://github.com/vasan06/ChaoticClips" target="_blank" rel="noopener noreferrer"><strong>ChaoticClips</strong></a> — media extraction and clipping workflow.</li>
+<li><a href="https://github.com/vasan06/Streamline-Video-Platform" target="_blank" rel="noopener noreferrer"><strong>Streamline Video Platform</strong></a> — internship work.</li>
+<li><a href="https://github.com/vasan06/PinEngine" target="_blank" rel="noopener noreferrer"><strong>PinEngine</strong></a> — Pinterest draft and publishing workflow for generation, review, scheduling and publishing.</li>
+</ul>
+<h2>Research &amp; contributions</h2><p><strong>Quantum Computing's Role in Advancing DevOps Automation and CI/CD Pipelines</strong><br>IJRPR, Vol. 7, Issue 3, 2026</p><p>1,100+ GitHub contributions (December 2026 milestone reported by the portfolio owner).</p>
+<h2>Certifications</h2><ul><li>Machine Learning Terminology and Process — AWS Training &amp; Certification, 2026</li><li>Cloud Computing — NPTEL, 2025</li><li>Full Stack Fusion: React &amp; Node — PSG CAS, 2025</li><li>Database Management Systems — NPTEL, 2024</li><li>Data Science Using Python — Ethical Ltd. / Pravega, IISc Bangalore, 2024</li><li>Java for Android — Coursera, 2025</li></ul><h2>Connect</h2><ul><li><a href="mailto:keerthivasan83000@gmail.com">keerthivasan83000@gmail.com</a></li><li><a href="https://github.com/vasan06/" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.linkedin.com/in/keerthivasan83-r-" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><button id="request-contact" type="button">Request contact details</button></li></ul>
+</article></section>
+<dialog id="connect" aria-labelledby="connect-title"><form id="connect-form"><h2 id="connect-title">Connect with Keerthivasan</h2><p>Send a message or feedback through your email app.</p><label for="sender-name">Your name</label><input id="sender-name" autocomplete="name" required maxlength="100"><label for="sender-email">Your email</label><input id="sender-email" type="email" autocomplete="email" required><label for="sender-message">Message</label><textarea id="sender-message" required maxlength="2000"></textarea><div class="actions"><button type="submit">Open email draft</button><button id="connect-close" type="button">Back to world</button></div><p><a href="https://github.com/vasan06/" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/keerthivasan83-r-" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></form></dialog>
+<script>
+(()=>{if(matchMedia('(pointer: coarse)').matches)document.getElementById('nav-hint').textContent='Swipe to explore';const show=()=>{document.body.dataset.view='resume';document.getElementById('text-view').focus()},back=()=>{delete document.body.dataset.view;document.getElementById('resume-toggle').focus()};document.getElementById('resume-toggle').addEventListener('click',show);document.getElementById('fallback-resume').addEventListener('click',show);document.getElementById('resume-back').addEventListener('click',back);document.getElementById('request-contact').addEventListener('click',()=>{const message=document.getElementById('sender-message');if(!message.value)message.value='Hello, I would like to request your contact details.';document.getElementById('connect').showModal()});document.getElementById('connect-close').addEventListener('click',()=>document.getElementById('connect').close());document.getElementById('connect-form').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('sender-name').value,email=document.getElementById('sender-email').value,msg=document.getElementById('sender-message').value;location.href='mailto:keerthivasan83000@gmail.com?subject='+encodeURIComponent('Portfolio connection from '+name)+'&body='+encodeURIComponent(msg+'\n\nReply to: '+email);});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.view==='resume'){e.preventDefault();e.stopImmediatePropagation();back()}},true)})();
+</script>
