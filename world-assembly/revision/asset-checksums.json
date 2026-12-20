@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "path": "geometry/Engineering_World.blend.part-00",
+      "size": 9000000,
+      "sha256": "3618afb201d94a0e0b96f580c8d68acea6edcdd163e04ca6af336fca12cb4784",
+      "gitBlobSha": "e58ac3ce8064fb318bb5d25ca97137dddda8f288"
+    },
+    {
+      "path": "geometry/Engineering_World.blend.part-01",
+      "size": 8751345,
+      "sha256": "f9a5699bb5e7673828909be51a1e6a26a71226aa2e5d988428f9e9ae4ac0fd4c",
+      "gitBlobSha": "0bf3cedd6efb677d86e2ffbd4f6d6170573000f6"
+    },
+    {
+      "path": "geometry/Engineering_World.glb.gz.part-00",
+      "size": 9000000,
+      "sha256": "e2a07f06b0c49dc72cba3036f2e233af7cf3fb978430a03b2734ac3525518876",
+      "gitBlobSha": "c1a48ec41c3083d567b0058037a2d87c71eaece2"
+    },
+    {
+      "path": "geometry/Engineering_World.glb.gz.part-01",
+      "size": 4549829,
+      "sha256": "47e8e6be2e212d4acf9c804ebea7a0e5f1dcf2464479247cf6ccd4121a4acce2",
+      "gitBlobSha": "fe803ec89c80c2a8255e4ed445be958a0413d06a"
+    },
+    {
+      "path": "renders/Engineering_World_3D_Preview.png",
+      "size": 3156108,
+      "sha256": "8b19c089ebf19aab43831e191d222c3684f815dfd92fa5dc51a9b85f516518cb",
+      "gitBlobSha": "a92765fd638991058151e6366f46fb7a7b6e39b2"
+    },
+    {
+      "path": "renders/Engineering_World_Embedded_Projects_Final.png",
+      "size": 2820613,
+      "sha256": "16e0e4282f23c78758f7702c2c40e3450d295098c99dde3bc7d6dd01bfc9d05a",
+      "gitBlobSha": "e5534f1eb33c6128f41086f1311736d25c9f10af"
+    },
+    {
+      "path": "renders/Engineering_World_Mechanical_Detail.png",
+      "size": 2252586,
+      "sha256": "b3ba79b282c9adf98101b276eeda44378ce79018e5b1dc05244af092d8accff5",
+      "gitBlobSha": "5d6636d6d2da6aa3170bf27bce40071635fae2e8"
+    },
+    {
+      "path": "renders/Engineering_World_Sorter_Detail.png",
+      "size": 2961737,
+      "sha256": "1ab6142f63848de8b529af3b0b66af4d4fe66c53df7f82e2a2c834fc1c7bd9cc",
+      "gitBlobSha": "41e2559e305a1cc436b371d23b6a26ad3657c039"
+    }
+  ],
+  "reconstructed": {
+    "Engineering_World.blend": {
+      "parts": [
+        "geometry/Engineering_World.blend.part-00",
+        "geometry/Engineering_World.blend.part-01"
+      ],
+      "size": 17751345,
+      "sha256": "182577c23842b18459fb3b4dad6c90a39c6c9cad6df2236c085666925fcf42a6",
+      "gitBlobSha": "707d5c27edae3863b7e2469e357ec55d9e45184d"
+    },
+    "Engineering_World.glb.gz": {
+      "parts": [
+        "geometry/Engineering_World.glb.gz.part-00",
+        "geometry/Engineering_World.glb.gz.part-01"
+      ],
+      "size": 13549829,
+      "sha256": "1547b89ad486c343da8ab6d760d7cff421c555560fc0195b41ddc6c31b35af77",
+      "gitBlobSha": "a60c877672bbefb1c7feb56a35bb196fb986eb55"
+    }
+  },
+  "uncompressedModel": {
+    "size": 30398596,
+    "sha256": "c95c57f1cb6ed422c4cc56240f46d13e03988d886c729cca98bbe6d9985554bb",
+    "gitBlobSha": "47ce07b3074eb276447191370a4d66628f402a68"
+  },
+  "originalApprovedPreview": {
+    "size": 18844395,
+    "sha256": "e7cc2914c23ca1bffe002902bc60f8692ef019d870f453c2855dcc0085b0d119",
+    "gitBlobSha": "9bb5a526ce529439f0408726821e7a294071f19d"
+  },
+  "publicPreview": {
+    "size": 18844460,
+    "sha256": "8721e3b57aa4237540320962ab6b4b2f75321c5d58cfac9909dc3a2de42112d0",
+    "gitBlobSha": "1ba4878c4a6a0a65814e19c9053ca02ff7d4e916"
+  }
+}

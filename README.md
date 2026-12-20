@@ -2,6 +2,46 @@
 
 A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
+## Build 6 — approved interactive visual revision (0.6.0)
+
+The active preview is the visual revision with the central sorter, connected physical routes, realistic material treatment, mechanical exhibits, project displays, and the camera tour. The previous Build 5 assets and source remain in their original directories as a validated baseline; the Build 6 additions are isolated under `world-assembly/revision/` and `web-preview/revision/`.
+
+**Run the approved experience locally without installing Blender or downloading browser dependencies:**
+
+```sh
+python web-preview/revision/package_preview.py
+```
+
+Open `web-preview/dist/Engineering_World_Preview.html` in a WebGL2-capable browser. The imported source reproduced the approved 18,844,395-byte HTML exactly before the privacy review. The public build changes only the phone-reveal control to a contact-detail request via the email form; it has its own verified SHA-256 and stays below 30 MB. No direct telephone number is embedded in the public HTML. The CI workflow also publishes it as the `engineering-world-preview` artifact.
+
+To restore the original editable Blender file and both GLB forms:
+
+```sh
+python web-preview/revision/package_preview.py --extract /path/to/output
+```
+
+The two chunks of each binary are byte-exact portions, not lower-quality replacements. Reconstruction validates the complete SHA-256 and size. The four original proof renders are preserved under `world-assembly/revision/renders/`; these document the production proof stage and are not claimed to be screenshots of the final WebGL revision.
+
+| Build 6 component | Location |
+|---|---|
+| Blender and compressed GLB parts | `world-assembly/revision/geometry/` |
+| Route layout and base manifest | `world-assembly/revision/` |
+| Offline template, runtime and renderer prefix | `web-preview/revision/` |
+| Source and test integrity | `world-assembly/revision/asset-checksums.json`, `tests/test_revision_assets.py` |
+| Six-route, camera and mechanical simulation | `tests/verify_revision_runtime.cjs` |
+
+**Validation**
+
+```sh
+python -m unittest discover -s tests -p 'test_*.py' -v
+npm --prefix web-preview install --no-audit --no-fund
+npm --prefix web-preview run test:revision
+```
+
+The simulation uses a mocked renderer with real model parsing and fixed-step mechanism updates; it does not establish real-device frame rates or every visual interaction. Open the packaged HTML on the target device for those checks. The prior baseline can still be generated with `npm --prefix web-preview run build:legacy`.
+
+**Release notes:** approved 3D revision imported without altering its design; privacy-safe contact request; verified offline reproducibility; six route integrity checks; restored source and proof renders; legacy baseline retained; CI now packages the current version. Remaining visual polish and target-hardware validation are tracked under issues #20–#22. No main-branch merge is performed by this build.
+
 ## Build 5 — complete connected engineering world
 
 Portion 1 is raised on a carved sandstone arch. A descending road and continuous blue signal conduit connect it to the lower-level Portfolio Router. The transparent hopper, six branch tubes and physically labelled destinations form an interactive navigation mechanism.
