@@ -1,6 +1,7 @@
 import {
-  BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
+  CylinderGeometry, Quaternion, Vector3, BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
 } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Silhouette from skirt to crown. Slightly scalloped seams separate the fabric gores.
 function envelope() {
@@ -36,10 +37,41 @@ function envelope() {
   return new Mesh(geometry, new MeshStandardMaterial({ vertexColors: true }))
 }
 
+// Bake the gondola and its suspension into one draw call.
+function gondola() {
+  const pieces = []
+  const up = new Vector3(0, 1, 0)
+  function rod(start, end, top, bottom, tint, sides = 8) {
+    const axis = end.clone().sub(start)
+    const part = new CylinderGeometry(top, bottom, axis.length(), sides)
+    const mid = start.clone().lerp(end, 0.5)
+    part.applyQuaternion(new Quaternion().setFromUnitVectors(up, axis.normalize()))
+    part.translate(mid.x, mid.y, mid.z)
+    const color = new Color(tint)
+    const rgb = new Float32BufferAttribute(new Float32Array(part.attributes.position.count * 3), 3)
+    for (let i = 0; i < rgb.count; i++) rgb.setXYZ(i, color.r, color.g, color.b)
+    part.setAttribute('color', rgb)
+    pieces.push(part)
+  }
+  const center = y => new Vector3(0, y, 0)
+  rod(center(-3.52), center(-3.08), 0.4, 0.32, '#ba743b')
+  rod(center(-3.15), center(-3.07), 0.43, 0.43, '#623825')
+  rod(center(-3.47), center(-3.42), 0.35, 0.35, '#75442b')
+  rod(center(-2.34), center(-2.24), 0.38, 0.36, '#63372e')
+  rod(center(-2.59), center(-2.35), 0.14, 0.1, '#fa9726')
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4
+    const radial = (r, y) => new Vector3(Math.cos(a) * r, y, Math.sin(a) * r)
+    rod(radial(0.37, -3.1), radial(0.34, -2.28), 0.02, 0.02, '#583229', 5)
+    rod(radial(0.34, -2.28), radial(1.15, -1.12), 0.016, 0.016, '#7e4731', 5)
+  }
+  return new Mesh(mergeGeometries(pieces), new MeshStandardMaterial({ vertexColors: true }))
+}
+
 export function play(scene) {
   const balloon = new Group()
   balloon.name = 'Alpine balloon'
-  balloon.add(envelope())
+  balloon.add(envelope(), gondola())
   scene.add(balloon)
   function tick(seconds, reduced) {
     const t = reduced ? 0 : seconds
