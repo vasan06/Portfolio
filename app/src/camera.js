@@ -11,10 +11,27 @@ function overview(aspect, sorterTarget) {
   return { pos: target.clone().add(offset), target, fov: 48 - 6 * wide }
 }
 
+// Side views reveal moving parts. Approach screens more squarely to retain
+// legibility, especially for the research page mounted on the table.
+const exhibitOffsets = {
+  identity: [-2.9, 3.6, 8.5],
+  sorter: [2.7, 7.7, 9.4],
+  experience: [-3.6, 4.5, 11.5],
+  lab: [-6.3, 4.6, 10.9],
+  skills: [-1.65, 2.75, 9.4],
+  projects: [0.3, 2.15, 9.65],
+  research: [1.7, 5.45, 6.45],
+  achievements: [2.9, 3.4, 10.45],
+  contact: [1.0, 2.45, 7.6],
+}
+
 export function compose(s, aspect, sorterTarget) {
   if (s.id === 'opening') return overview(aspect, sorterTarget)
   const target = s.target.clone()
   const offset = s.offset.clone()
-  offset.multiplyScalar(MathUtils.clamp(1.18 / aspect, 1, 1.75))
+  if (exhibitOffsets[s.id]) offset.fromArray(exhibitOffsets[s.id])
+  // Pull back continuously rather than popping at the orientation breakpoint.
+  const width = s.id === 'projects' || s.id === 'skills' ? 1.03 : 0.88
+  offset.multiplyScalar(MathUtils.clamp(width / aspect, 1, 1.85))
   return { pos: target.clone().add(offset), target, fov: s.fov }
 }
