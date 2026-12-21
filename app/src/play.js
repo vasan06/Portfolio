@@ -1,4 +1,5 @@
 import {
+  MeshBasicMaterial, DoubleSide, DynamicDrawUsage,
   CylinderGeometry, Quaternion, Vector3, BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -68,13 +69,59 @@ function gondola() {
   return new Mesh(mergeGeometries(pieces), new MeshStandardMaterial({ vertexColors: true }))
 }
 
+// A small flock banks along one shared ellipse. Give each bird its own glide interval.
+function flock(scene) {
+  const formation = [[0, 0], [-1.5, 0.8], [1.8, -0.45], [-3, 0.12], [3.5, 0.4]]
+  const geometry = new BufferGeometry()
+  const coords = new Float32BufferAttribute(new Float32Array(formation.length * 8 * 3), 3)
+  coords.setUsage(DynamicDrawUsage)
+  geometry.setAttribute('position', coords)
+  const triangles = []
+  for (let i = 0; i < formation.length; i++) {
+    const base = i * 8
+    triangles.push(...[0, 1, 2, 2, 1, 3, 3, 2, 4, 0, 1, 5, 5, 1, 6, 6, 5, 7].map(n => n + base))
+  }
+  geometry.setIndex(triangles)
+  const birds = new Mesh(geometry, new MeshBasicMaterial({ color: '#283742', side: DoubleSide }))
+  birds.name = 'Swallows'
+  birds.frustumCulled = false
+  scene.add(birds)
+
+  return t => {
+    for (let i = 0; i < formation.length; i++) {
+      const [spread, rise] = formation[i]
+      const a = 3.75 + t * 0.21 - Math.abs(spread) * 0.085
+      const x = (17 + spread) * Math.cos(a)
+      const z = -7 + (10 + spread) * Math.sin(a)
+      const y = 13 + rise + Math.sin(a * 2 + i * 0.2)
+      const direction = Math.atan2((10 + spread) * Math.cos(a), -(17 + spread) * Math.sin(a))
+      const dx = Math.cos(direction), dz = Math.sin(direction)
+      const flap = Math.max(0, Math.sin(t * 1.6 + i)) * Math.sin(t * 15 + i) * 0.67
+      function point(index, f, side, height) {
+        coords.setXYZ(i * 8 + index, x + f * dx - side * dz, y + height - side * 0.25, z + f * dz + side * dx)
+      }
+      point(0, 0.24, 0, 0)
+      point(1, -0.34, 0, 0)
+      for (let wing = 0; wing < 2; wing++) {
+        const n = 2 + wing * 3, sign = wing ? -1 : 1
+        point(n, 0.17, sign * 0.35, 0.12 + flap * 0.32)
+        point(n + 1, -0.08, sign * 0.35, 0.12 + flap * 0.32)
+        point(n + 2, -0.26, sign * 0.83 * Math.cos(flap), 0.04 + flap * 0.8)
+      }
+    }
+    coords.needsUpdate = true
+  }
+}
+
 export function play(scene) {
   const balloon = new Group()
   balloon.name = 'Alpine balloon'
   balloon.add(envelope(), gondola())
   scene.add(balloon)
+  const fly = flock(scene)
   function tick(seconds, reduced) {
     const t = reduced ? 0 : seconds
+    fly(t)
     balloon.position.set(25 + 1.4 * Math.sin(t * 0.13), 12 + 0.6 * Math.sin(t * 0.43), -6)
     balloon.rotation.set(0.04 * Math.cos(t * 0.45), t * 0.041, 0.065 * Math.sin(t * 0.39))
   }
