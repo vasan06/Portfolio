@@ -43,7 +43,7 @@ button {
 .tools,
 .track,
 #root > header button,
-#root > nav button,
+#root > nav > button,
 main > button {
   display: flex;
   align-items: center;
@@ -60,7 +60,7 @@ main {
   justify-content: space-between;
 }
 #root > header button,
-#root > nav button,
+#root > nav > button,
 main > button {
   border-radius: 40px;
   gap: 9px;
@@ -189,6 +189,10 @@ main .primary {
   margin: 0 12px;
 }
 .track button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
   min-width: 22px;
   padding: 0;
 }
