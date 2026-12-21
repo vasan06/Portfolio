@@ -80,3 +80,8 @@ dialog.folio {
   @keyframes folio-in { from { opacity: 0; transform: translateY(14px) } }
 }
 .folio p + p { margin-top: 10px }
+.folio ol { list-style: none; margin: 0; padding: 0 }
+.folio li + li { margin-top: 14px; padding-top: 20px; border-top: var(--rule) }
+.folio li :is(a, button) { font-size: 14px }
+.folio li button { margin-left: 24px; color: var(--accent) }
+.folio li button:hover { color: var(--ink) }

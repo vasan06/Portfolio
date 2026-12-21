@@ -1,6 +1,18 @@
 import React, { useLayoutEffect, useRef } from 'react'
 import './profile.css'
 
+// Order follows the mechanical project display.
+const projects = [
+  ['DayLoop', 'Productivity workspace for web and Android', 'Dayloop'],
+  ['Modelora', 'Interactive machine learning studio', 'Modelora'],
+  ['Intelligent Log Forensics', 'Log investigation with machine learning', 'Intelligent-Log-Forensics'],
+  ['Browser Blocker', 'Focus tool for blocking distracting sites', 'browser-blocker'],
+  ['Shared-AI', 'Personal AI workspace', 'Shared-ai'],
+  ['ChaoticClips', 'Local video segment editor', 'ChaoticClips'],
+  ['Streamline Video Platform', 'Adaptive video streaming platform', 'Streamline-Video-Platform'],
+  ['PinEngine', 'Pinterest draft and publishing studio', 'PinEngine'],
+]
+
 export default function Profile({ onClose, onProject }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
@@ -53,6 +65,26 @@ export default function Profile({ onClose, onProject }) {
             <p><strong>Cloud</strong> · AWS Lambda, EC2, S3, IAM, DynamoDB, API Gateway</p>
             <p><strong>Data</strong> · PostgreSQL, MongoDB, scikit-learn, Pandas, NumPy, Matplotlib</p>
           </div>
+        </section>
+        <section>
+          <h2>Projects</h2>
+          <ol>
+            {projects.map(([name, description, repo], index) => (
+              <li key={repo}>
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <a href={`https://github.com/vasan06/${repo}`} aria-label={`View ${name} on GitHub`}>
+                  GitHub ↗
+                </a>
+                {onProject && (
+                  <button type="button" aria-label={`View ${name} in 3D`}
+                    onClick={() => { onProject(index); onClose() }}>
+                    View in 3D →
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
         </section>
         <section>
           <h2>Research</h2>
