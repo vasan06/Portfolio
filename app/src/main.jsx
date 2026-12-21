@@ -41,13 +41,20 @@ function App() {
     [voice, setVoice] = useState(false),
     [sound, setSound] = useState(false);
   const [status, setStatus] = useState("loading");
-  const chapter = chapters[index],
+  const [project, setProject] = useState(null);
+  const chapter =
+      index === 6 && project
+        ? {
+            title: project.name,
+            text: project.desc + ". " + project.stack + ".",
+          }
+        : chapters[index],
     ready = status === "ready";
   const canSpeak = useVoice(chapter.text, voice && !profile);
   useSound(index, sound);
   useEffect(() => {
     import("./world")
-      .then((m) => m.mountWorld(setIndex, () => setProfile(true)))
+      .then((m) => m.mountWorld(setIndex, () => setProfile(true), setProject))
       .then(() => setStatus("ready"))
       .catch((e) => {
         console.error(e);

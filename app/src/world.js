@@ -41,7 +41,7 @@ async function loadModel() {
       : bytes;
   return new GLTFLoader().parseAsync(buffer, "");
 }
-export async function mountWorld(onChapter, onProfile) {
+export async function mountWorld(onChapter, onProfile, onProject) {
   const V = (p) => new Vector3(p[0], p[2], -p[1]),
     v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
   const stage = document.querySelector("#stage"),
@@ -1512,7 +1512,11 @@ export async function mountWorld(onChapter, onProfile) {
           m.color.set(0xf1e7cb);
           m.roughness = 0.37;
           m.metalness = 0.02;
-        } else if (m.transmission || n.includes("glass") || n.includes("borosilicate")) {
+        } else if (
+          m.transmission ||
+          n.includes("glass") ||
+          n.includes("borosilicate")
+        ) {
           m.transmission = 0;
           if (
             n.includes("device glass") ||
@@ -1954,6 +1958,7 @@ export async function mountWorld(onChapter, onProfile) {
   }
   function pctProject(n) {
     state.project = mod(n | 0, projects.length);
+    onProject(projects[state.project]);
     drawProject();
     announce(projects[state.project].name);
   }
@@ -2014,8 +2019,7 @@ export async function mountWorld(onChapter, onProfile) {
       if (uv && uv.y < 0.16) {
         if (uv.x < 0.3) pctProject(state.project - 1);
         else if (uv.x > 0.7) pctProject(state.project + 1);
-        else
-          userLink(links.github + projects[state.project].repo);
+        else userLink(links.github + projects[state.project].repo);
       } else pctProject(state.project + 1);
       return;
     }
