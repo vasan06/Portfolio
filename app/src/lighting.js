@@ -12,7 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 export function lighting(scene, renderer) {
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.06
+  renderer.toneMappingExposure = 0.82
 
   const sunlight = new DirectionalLight(0xffdfb6, 3.55)
   sunlight.position.set(-31, 42, 21)
@@ -48,7 +48,7 @@ export function lighting(scene, renderer) {
   const generator = new PMREMGenerator(renderer)
   const reflection = generator.fromScene(studio, 0.035, 0.1, 100, { size: 128 })
   scene.environment = reflection.texture
-  scene.environmentIntensity = 0.92
+  scene.environmentIntensity = 0.66
   studio.dispose()
   generator.dispose()
 
@@ -75,7 +75,7 @@ export function lighting(scene, renderer) {
     bounce.color.lerpColors(skylight, twilight, dusk)
     bounce.intensity = 1.1 - 0.58 * dusk
     edge.color.lerpColors(coolEdge, sunset, dusk)
-    scene.environmentIntensity = 0.92 - 0.62 * dusk
+    scene.environmentIntensity = 0.66 - 0.42 * dusk
   }
 
   tick.dispose = () => {

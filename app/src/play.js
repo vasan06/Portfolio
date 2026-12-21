@@ -122,7 +122,7 @@ export function play(scene) {
   function tick(seconds, reduced) {
     const t = reduced ? 0 : seconds
     fly(t)
-    balloon.position.set(25 + 1.4 * Math.sin(t * 0.13), 12 + 0.6 * Math.sin(t * 0.43), -6)
+    const wide=Math.min(1,Math.max(0,innerWidth/innerHeight - .65));balloon.position.set(5+19*wide + 1.4 * Math.sin(t * 0.13), 15-3*wide + 0.6 * Math.sin(t * 0.43), -10+4*wide)
     balloon.rotation.set(0.04 * Math.cos(t * 0.45), t * 0.041, 0.065 * Math.sin(t * 0.39))
   }
   tick(0, true)

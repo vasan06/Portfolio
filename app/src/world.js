@@ -1512,7 +1512,8 @@ export async function mountWorld(onChapter, onProfile) {
           m.color.set(0xf1e7cb);
           m.roughness = 0.37;
           m.metalness = 0.02;
-        } else if (n.includes("glass") || n.includes("borosilicate")) {
+        } else if (m.transmission || n.includes("glass") || n.includes("borosilicate")) {
+          m.transmission = 0;
           if (
             n.includes("device glass") ||
             n.includes("graphite") ||
