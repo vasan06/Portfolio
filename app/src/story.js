@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+
 // One caption per camera stop, in the same order as the rail tour.
 export const chapters = [
   {
@@ -51,3 +53,23 @@ export const chapters = [
     text: 'Thanks for visiting my workshop. If you have a project in mind, send me an email or find me on LinkedIn.',
   },
 ]
+
+export const voiceAvailable = typeof window !== 'undefined'
+  && !!window.speechSynthesis
+  && typeof window.SpeechSynthesisUtterance === 'function'
+
+export function useVoice(text, enabled) {
+  useEffect(() => {
+    if (!enabled || !voiceAvailable || !text) return
+
+    const speech = window.speechSynthesis
+    const line = new window.SpeechSynthesisUtterance(text)
+    line.lang = 'en-IN'
+    speech.speak(line)
+
+    // A fast jump between stops should never queue up earlier chapters.
+    return () => speech.cancel()
+  }, [enabled, text])
+
+  return voiceAvailable
+}
