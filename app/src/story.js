@@ -60,15 +60,33 @@ export const voiceAvailable = typeof window !== 'undefined'
 
 export function useVoice(text, enabled) {
   useEffect(() => {
-    if (!enabled || !voiceAvailable || !text) return
+    if (!enabled || !voiceAvailable || !text || document.hidden) return
 
     const speech = window.speechSynthesis
     const line = new window.SpeechSynthesisUtterance(text)
     line.lang = 'en-IN'
+    let active = true
+    const finish = () => { active = false }
+    line.onend = line.onerror = finish
+    const stop = () => {
+      if (active) {
+        finish()
+        speech.cancel()
+      }
+    }
+    const stopIfHidden = () => {
+      if (document.hidden) stop()
+    }
     speech.speak(line)
+    document.addEventListener('visibilitychange', stopIfHidden)
+    window.addEventListener('pagehide', stop)
 
     // A fast jump between stops should never queue up earlier chapters.
-    return () => speech.cancel()
+    return () => {
+      document.removeEventListener('visibilitychange', stopIfHidden)
+      window.removeEventListener('pagehide', stop)
+      stop()
+    }
   }, [enabled, text])
 
   return voiceAvailable
