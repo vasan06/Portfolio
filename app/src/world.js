@@ -252,7 +252,7 @@ export async function mountWorld(onChapter, onProfile) {
     return o;
   }
   function sphere(r, m, p, parent = scene, shadow = true) {
-    return mesh(new SphereGeometry(r, 24, 16), m, p, parent, shadow);
+    return mesh(new SphereGeometry(r, 16, 12), m, p, parent, shadow);
   }
   function box(w, h, d, m, p, parent = scene, shadow = true) {
     return mesh(new BoxGeometry(w, h, d), m, p, parent, shadow);
@@ -2306,7 +2306,7 @@ export async function mountWorld(onChapter, onProfile) {
         simT - lastWheel > 0.44 &&
         !direct &&
         cameraMode === "tour" &&
-        Math.abs(desired - Math.round(desired)) < 0.28
+        desired !== Math.round(desired)
       )
         desired = Math.round(desired);
       cameraTick(Math.min(0.1, dt));
