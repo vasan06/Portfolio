@@ -4,7 +4,7 @@ import {ArrowUpRight,ArrowRight,ArrowLeft,AudioLines,Sun,Moon,Volume2,VolumeX,Co
 import {chapters,useVoice} from './story'
 import {useSound} from './sound'
 import Profile from './Profile'
-import '@fontsource-variable/manrope/latin.css'
+import '@fontsource-variable/manrope/index.css'
 import './style.css'
 
 const actions=[['Start tour'],['Spin reels','spin'],['Draw a ball','draw'],['Run lift','lift'],['Move arm','arm'],['Next skill','skill'],['Next project','project'],['View profile'],['GitHub','reactor'],['Contact me']]
@@ -32,7 +32,7 @@ function App(){
  </div>
  </header>
  <main key={index} className={index?'caption':'hero'}>
- <small>{index?'Station '+String(index).padStart(2,'0'):'Interactive portfolio'}</small>
+ <small>{index?'Station '+String(index).padStart(2,'0'):'M.Sc. Software Systems'}</small>
  <h1>{index?chapter.title:<>Engineering<br/>World<span>.</span></>}</h1>
  {index>0&&<p>{chapter.text}</p>}
  {status==='error'?<button className="dark" onClick={()=>setProfile(true)}>3D unavailable · Open profile</button>:<button disabled={!ready} className="primary" onClick={act}>{ready?actions[index][0]:'Loading world…'} <ArrowRight/></button>}
