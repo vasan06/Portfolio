@@ -39,17 +39,17 @@ button {
   color: inherit;
 }
 #root > header,
-nav,
+#root > nav,
 .tools,
 .track,
 #root > header button,
-nav button,
+#root > nav button,
 main > button {
   display: flex;
   align-items: center;
 }
 #root > header,
-nav,
+#root > nav,
 main {
   position: fixed;
 }
@@ -60,7 +60,7 @@ main {
   justify-content: space-between;
 }
 #root > header button,
-nav button,
+#root > nav button,
 main > button {
   border-radius: 40px;
   gap: 9px;
@@ -82,14 +82,14 @@ main > button {
   gap: 8px;
 }
 .tools button,
-nav,
+#root > nav,
 .caption,
 .stops {
   background: var(--paper);
   box-shadow: 0 6px 24px #2b37241a;
 }
 .tools svg,
-nav svg,
+#root > nav svg,
 main > button svg {
   width: 19px;
 }
@@ -171,7 +171,7 @@ main .primary {
   height: 42px;
   font-size: 14px;
 }
-nav {
+#root > nav {
   bottom: max(4vh, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
@@ -179,10 +179,10 @@ nav {
   gap: 4px;
   border-radius: 40px;
 }
-nav > button:first-child {
+#root > nav > button:first-child {
   padding: 0 16px;
 }
-nav .dark {
+#root > nav .dark {
   padding: 0;
 }
 .track {
@@ -288,11 +288,11 @@ nav .dark {
     height: 36px;
     font-size: 13px;
   }
-  nav {
+  #root > nav {
     bottom: max(16px, env(safe-area-inset-bottom));
     gap: 0;
   }
-  nav > button:first-child {
+  #root > nav > button:first-child {
     padding: 0 9px;
     font-size: 12px;
     gap: 4px;
@@ -335,7 +335,7 @@ nav .dark {
     font-size: 18px;
     margin: 5px 0;
   }
-  nav {
+  #root > nav {
     bottom: 8px;
   }
   main {

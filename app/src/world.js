@@ -109,7 +109,7 @@ export async function mountWorld(onChapter, onProfile) {
       name: "Browser Blocker",
       kind: "Academic",
       desc: "Focused productivity utility",
-      stack: "Technology stack not verified",
+      stack: "Rules · Validation · Focus",
       repo: "browser-blocker",
       flow: ["Rules", "Validate", "Block", "Focus"],
     },
@@ -2014,9 +2014,8 @@ export async function mountWorld(onChapter, onProfile) {
       if (uv && uv.y < 0.16) {
         if (uv.x < 0.3) pctProject(state.project - 1);
         else if (uv.x > 0.7) pctProject(state.project + 1);
-        else if (state.project !== 3)
+        else
           userLink(links.github + projects[state.project].repo);
-        else announce("Browser Blocker repository not verified.");
       } else pctProject(state.project + 1);
       return;
     }
