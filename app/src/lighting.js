@@ -1,5 +1,6 @@
 import {
   ACESFilmicToneMapping,
+  Color,
   DirectionalLight,
   HemisphereLight,
   PCFShadowMap,
@@ -50,4 +51,38 @@ export function lighting(scene, renderer) {
   scene.environmentIntensity = 0.92
   studio.dispose()
   generator.dispose()
+
+  const daylight = sunlight.color.clone()
+  const moonlight = new Color(0x9aafff)
+  const skylight = bounce.color.clone()
+  const twilight = new Color(0x8787ef)
+  const coolEdge = edge.color.clone()
+  const sunset = new Color(0xff955c)
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let lastTime
+  let dusk = 0
+
+  function tick(elapsedSeconds, night) {
+    const target = night ? 1 : 0
+    const dt = Math.max(0, elapsedSeconds - (lastTime ?? elapsedSeconds))
+    const initial = lastTime === undefined
+    lastTime = elapsedSeconds
+    if (target === dusk) return
+    dusk += (target - dusk) * (1 - Math.exp(-2.5 * dt))
+    if (initial || reduced.matches || Math.abs(target - dusk) < 0.001) dusk = target
+    sunlight.color.lerpColors(daylight, moonlight, dusk)
+    sunlight.intensity = 3.55 - 2.55 * dusk
+    bounce.color.lerpColors(skylight, twilight, dusk)
+    bounce.intensity = 1.1 - 0.58 * dusk
+    edge.color.lerpColors(coolEdge, sunset, dusk)
+    scene.environmentIntensity = 0.92 - 0.62 * dusk
+  }
+
+  tick.dispose = () => {
+    scene.remove(sunlight, sunlight.target, edge, bounce)
+    sunlight.shadow.dispose()
+    if (scene.environment === reflection.texture) scene.environment = null
+    reflection.dispose()
+  }
+  return tick
 }
