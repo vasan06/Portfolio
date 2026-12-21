@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 
 // Camera-relative dome stays behind the model even at maximum orbit distance.
 function skyDome() {
@@ -111,4 +112,56 @@ function landscape(scene) {
     new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true }))
   terrain.name = 'Foothills'
   scene.add(terrain)
+  plantForest(scene, geometry.attributes.position, segments)
+}
+
+// Tiered crowns share one geometry, including the bark. Plant on the actual
+// terrain triangles instead of estimating height from the ridge profile.
+function plantForest(scene, positions, segments) {
+  function tier(top, base, height, y, tint) {
+    const layer = new THREE.CylinderGeometry(top, base, height, 7)
+    layer.translate(0, y, 0)
+    const rgb = new THREE.Color(tint)
+    const colors = new Float32Array(layer.attributes.position.count * 3)
+    for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i)
+    layer.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    return layer
+  }
+  const pine = mergeGeometries([
+    tier(0.036, 0.056, 0.52, 0.16, 0x805e4c),
+    tier(0.03, 0.26, 0.48, 0.46, 0x246360),
+    tier(0.02, 0.21, 0.42, 0.64, 0x397c6d),
+    tier(0, 0.15, 0.36, 0.82, 0x64a381),
+  ])
+  const forest = new THREE.InstancedMesh(pine,
+    new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true }), 380)
+  forest.name = 'Mountain pines'
+  // Keep placement repeatable without changing Three's global random seed.
+  let seed = 125
+  const sample = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const tree = new THREE.Object3D()
+  const triangle = new THREE.Triangle()
+  const tint = new THREE.Color()
+  for (let i = 0; i < forest.count; i++) {
+    const row = 1 + Math.floor(sample() * 5)
+    const column = Math.floor(sample() * segments)
+    const a = row * segments + column
+    const b = row * segments + (column + 1) % segments
+    triangle.a.fromBufferAttribute(positions, a)
+    triangle.b.fromBufferAttribute(positions, b)
+    triangle.c.fromBufferAttribute(positions, a + segments)
+    const u = sample()
+    const v = sample() * (1 - u)
+    tree.position.copy(triangle.a).multiplyScalar(1 - u - v)
+      .addScaledVector(triangle.b, u).addScaledVector(triangle.c, v)
+    tree.rotation.y = sample() * Math.PI
+    tree.scale.setScalar((0.5 + sample()) * (1.7 + row * 0.5))
+    tree.updateMatrix()
+    forest.setMatrixAt(i, tree.matrix)
+    forest.setColorAt(i, tint.setScalar(0.7 + sample() * 0.55))
+  }
+  scene.add(forest)
 }
