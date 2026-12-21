@@ -5,7 +5,7 @@ export const chapters = [
   {
     id: 'opening',
     title: 'Engineering World',
-    text: 'I’m Keerthivasan. Follow the tracks through my workshop, from my first lines of code to the tools I build today.',
+    text: 'I’m Keerthivasan. Follow the tracks through my workshop, from the ball sorter to my project gallery.',
   },
   {
     id: 'identity',
