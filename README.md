@@ -1,5 +1,30 @@
 # Engineering World — Interactive 3D Portfolio
 
+## Foundation 1 — React portfolio
+
+The current app is in [app](app/). Use Node.js 22.12+ or 24.
+
+```sh
+cd app
+npm ci
+npm run dev
+```
+
+Run `npm test`, then `npm run build && node scripts/verify-dist.mjs`. Serve `app/dist/` from a static HTTP host. The relative asset paths also support subdirectories. No server API, secrets or runtime CDN dependencies are required. The build verifies the original compressed Blender chunks and simplifies the mesh offline. Keep the generated gzip file binary when hosting.
+
+### Explore
+
+- Start the tour, choose a station, swipe vertically or use arrow keys. Drag to orbit. Home returns to the overview.
+- Use the terminal icon or Ctrl/Command + K and enter `projects`, `skills`, `lab`, `research`, `whoami` or `contact`.
+- Profile opens the accessible portfolio independently of WebGL. Select a project to visit its display.
+- Toggle dusk, sound effects and narration independently. Speech depends on browser voice support. The world uses WebGL2 and DecompressionStream.
+
+### Performance checks
+
+On a hardware-accelerated phone and desktop, open the production build and let shaders warm up. Sample `window.worldMetrics` over a minute while orbiting, navigating the project gallery and running the sorter. Check FPS alongside render calls and triangles, then repeat in portrait and landscape. Adaptive resolution targets smooth playback. The 50–60 FPS goal needs hardware measurements. The Cloud software rasterizer is suitable for layout and interaction checks only.
+
+The historical previews below remain reproducible separately.
+
 A continuous miniature engineering world for Keerthivasan R. Mechanical exhibits showcase the portfolio rather than conventional floating navigation.
 
 ## Build 6 — approved interactive visual revision (0.6.0)
