@@ -79,3 +79,4 @@ dialog.folio {
   .folio[open] { animation: folio-in .24s ease-out }
   @keyframes folio-in { from { opacity: 0; transform: translateY(14px) } }
 }
+.folio p + p { margin-top: 10px }

@@ -38,6 +38,29 @@ export default function Profile({ onClose, onProject }) {
             <p>PSG College of Arts &amp; Science · 2023–2028 · CGPA 8.4+</p>
           </div>
         </section>
+        <section>
+          <h2>Experience</h2>
+          <div>
+            <h3>Associate Software Engineer Intern</h3>
+            <p>SoftMania Technologies · June–September 2026</p>
+            <p>Client portal development, including verification, eligibility checks and session scheduling.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Skills</h2>
+          <div>
+            <p><strong>Development</strong> · Python, JavaScript, C, HTML, CSS, Flask, REST APIs</p>
+            <p><strong>Cloud</strong> · AWS Lambda, EC2, S3, IAM, DynamoDB, API Gateway</p>
+            <p><strong>Data</strong> · PostgreSQL, MongoDB, scikit-learn, Pandas, NumPy, Matplotlib</p>
+          </div>
+        </section>
+        <section>
+          <h2>Research</h2>
+          <div>
+            <h3>Quantum Computing’s Role in Advancing DevOps Automation and CI/CD Pipelines</h3>
+            <p>IJRPR · Vol. 7, Issue 3 · 2026</p>
+          </div>
+        </section>
       </article>
     </dialog>
   )
