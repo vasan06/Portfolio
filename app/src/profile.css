@@ -1,0 +1,87 @@
+dialog.folio {
+  --paper: #fffbef;
+  --ink: #153932;
+  --accent: #b23717;
+  --rule: 1px solid #d6d8c7;
+  --gutter: clamp(20px, 5vw, 48px);
+  color: var(--ink);
+  background: var(--paper);
+  width: min(760px, 94vw);
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 20px 90px #0e2a2744;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: left;
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+  touch-action: pan-y pinch-zoom;
+  pointer-events: auto;
+}
+.folio::backdrop { background: #09272399 }
+.folio article { padding: 0 var(--gutter) 12px }
+.folio header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+  padding: 10px 0;
+  border-bottom: var(--rule);
+  z-index: 1;
+}
+.folio header, .folio h2 {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: .12em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.folio button, .folio a {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  scroll-margin-top: 76px;
+}
+.folio header button { width: 44px; border-radius: 50%; background: var(--ink); color: var(--paper) }
+.folio :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.folio :is(a,button):hover { color: var(--accent) }
+.folio header button:hover { color: var(--paper); background: var(--accent) }
+.folio h1 { margin: 34px 0 10px; font-size: clamp(28px, 8vw, 68px); letter-spacing: -.06em; line-height: 1.02 }
+.folio h1 span { color: var(--accent) }
+.folio nav { display: flex; gap: 0 22px; flex-wrap: wrap; margin: 12px 0 24px }
+.folio section { display: grid; gap: 10px; padding: 24px 0; border-top: var(--rule) }
+.folio h2, .folio h3, .folio p { margin: 0 }
+.folio h3 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; margin-bottom: 5px }
+.folio p { color: #465e56 }
+@media (min-width: 700px) {
+  .folio section { grid-template-columns: 145px 1fr }
+  .folio h2 { padding-top: 4px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio[open] { animation: folio-in .24s ease-out }
+  @keyframes folio-in { from { opacity: 0; transform: translateY(14px) } }
+}
+.folio p + p { margin-top: 10px }
+.folio ol { list-style: none; margin: 0; padding: 0 }
+.folio li + li { margin-top: 14px; padding-top: 20px; border-top: var(--rule) }
+.folio li :is(a, button) { font-size: 14px }
+.folio li button { margin-left: 24px; color: var(--accent) }
+.folio li button:hover { color: var(--ink) }
